@@ -5,11 +5,11 @@ Personal website, blog, live [teal.fm](https://teal.fm/profile/svenlaa.eu) liste
 ## Commands
 
 ```bash
-npm install
-npm run dev      # local dev server
-npm run check    # Astro + TypeScript check
-npm run build    # static output in dist/ (ready for Caddy)
-npm run preview  # preview built dist/ locally
+pnpm install
+pnpm dev      # local dev server
+pnpm check    # Astro + TypeScript check
+pnpm build    # static output in dist/ (ready for Caddy)
+pnpm preview  # preview built dist/ locally
 ```
 
 ## ATProto Integration
@@ -22,8 +22,8 @@ npm run preview  # preview built dist/ locally
   - Add `standardRkey: "<slug>"` to any post's frontmatter to emit `<link rel="site.standard.document" href="at://...">` in its `<head>`.
   - Preview or publish your publication and documents to `eurosky.social`:
     ```bash
-    npm run publish:atproto -- --dry-run
-    ATPROTO_APP_PASSWORD="xxxx-xxxx-xxxx-xxxx" npm run publish:atproto
+    pnpm publish:atproto --dry-run
+    ATPROTO_APP_PASSWORD="xxxx-xxxx-xxxx-xxxx" pnpm publish:atproto
     ```
 
 ## Deploying on Caddy
