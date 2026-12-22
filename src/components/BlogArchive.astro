@@ -29,6 +29,7 @@ const tagFilterCss = [
     tagEntries
         .map(({ id }) => `#blog-page:not([data-js-filter]):has(#${id}:target) .year-group:not(:has([data-tags~="${id}"]))`)
         .join(',\n') + ' {\n    display: none;\n}',
+    '#blog-page:not([data-js-filter]):has(.tag-target:target) .post-count {\n    display: none;\n}',
 ].join('\n\n');
 
 const groupedByYear = posts.reduce<Record<string, CollectionEntry<'blog'>[]>>((acc, post) => {
@@ -81,25 +82,27 @@ const formatShortDate = (date: Date) =>
                 autocomplete="off"
                 aria-label="Search blog posts"
             />
-            <output id="blog-count" class="search-count" for="blog-search">
+        </div>
+
+        <div class="tag-row">
+            <nav class="tag-bar" aria-label="Filter by topic">
+                <a href="/blog" class="tag-chip" data-tag="all">
+                    <span class="tag-bg" aria-hidden="true"></span>
+                    <span class="tag-label">All</span>
+                </a>
+                {
+                    tagEntries.map(({ tag, id }) => (
+                        <a href={`#${id}`} class="tag-chip" data-tag={id}>
+                            <span class="tag-bg" aria-hidden="true"></span>
+                            <span class="tag-label">#{tag}</span>
+                        </a>
+                    ))
+                }
+            </nav>
+            <output id="blog-count" class="post-count" for="blog-search">
                 {posts.length === 1 ? '1 post' : `${posts.length} posts`}
             </output>
         </div>
-
-        <nav class="tag-bar" aria-label="Filter by topic">
-            <a href="/blog" class="tag-chip" data-tag="all">
-                <span class="tag-bg" aria-hidden="true"></span>
-                <span class="tag-label">All</span>
-            </a>
-            {
-                tagEntries.map(({ tag, id }) => (
-                    <a href={`#${id}`} class="tag-chip" data-tag={id}>
-                        <span class="tag-bg" aria-hidden="true"></span>
-                        <span class="tag-label">#{tag}</span>
-                    </a>
-                ))
-            }
-        </nav>
     </section>
 
     <!-- Archive: inline year labels + sticky rolling-digit odometer when scrolling -->
@@ -123,8 +126,12 @@ const formatShortDate = (date: Date) =>
         <div class="archive-years">
             {
                 years.map((year) => (
-                    <section class="year-group" data-year-group={year}>
-                        <h2 class="year-heading" data-year-heading={year}>{year}</h2>
+                    <section class="year-group" id={year} data-year-group={year}>
+                        <h2 class="year-heading" data-year-heading={year}>
+                            <a href={`#${year}`} class="year-anchor">
+                                {year}<span class="year-hash" aria-hidden="true">#</span>
+                            </a>
+                        </h2>
                         <ol class="archive-list">
                             {groupedByYear[year].map((post) => {
                                 const searchableBody = getPostExcerpt(post.body, post.data.description, 400);
@@ -481,18 +488,27 @@ const formatShortDate = (date: Date) =>
         }
     }
 
-    .search-count {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        color: var(--text-muted);
-        flex-shrink: 0;
-        font-variant-numeric: tabular-nums;
+    .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.45rem 1rem;
     }
 
     .tag-bar {
         display: flex;
         flex-wrap: wrap;
         gap: 0.2rem 0.55rem;
+    }
+
+    .post-count {
+        margin-inline-start: auto;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
     }
 
     .tag-chip {
@@ -598,6 +614,7 @@ const formatShortDate = (date: Date) =>
         grid-template-columns: 4.25rem minmax(0, 1fr);
         gap: 0 1.75rem;
         align-items: start;
+        scroll-margin-top: 4.35rem;
     }
 
     .year-heading {
@@ -610,6 +627,31 @@ const formatShortDate = (date: Date) =>
         letter-spacing: 0;
         color: var(--text-muted);
         font-variant-numeric: tabular-nums;
+    }
+
+    .year-anchor {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.25rem;
+        color: inherit;
+        text-decoration: none;
+        transition: color 0.14s ease;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--accent);
+        }
+
+        &:hover .year-hash,
+        &:focus-visible .year-hash {
+            opacity: 0.7;
+        }
+    }
+
+    .year-hash {
+        opacity: 0;
+        font-weight: 500;
+        transition: opacity 0.14s ease;
     }
 
     .archive-list {
