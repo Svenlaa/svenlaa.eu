@@ -1,9 +1,11 @@
+export type SocialEasterEgg = 'bluesky' | 'teal' | 'github' | 'gitlab' | 'signal' | 'linkedin' | 'email' | 'rss';
+
 export interface SocialLink {
     label: string;
     handle: string;
     href: string;
     accent: 'blue' | 'teal' | 'green' | 'peach' | 'mauve' | 'sapphire' | 'red' | 'subtext';
-    contribShades?: boolean;
+    easterEgg?: SocialEasterEgg;
     rel?: string;
 }
 
@@ -55,6 +57,7 @@ export const SOCIALS: SocialLink[] = [
         handle: '@svenlaa.eu',
         href: SITE.atproto.profileUrl,
         accent: 'blue',
+        easterEgg: 'bluesky',
         rel: 'me',
     },
     {
@@ -62,6 +65,7 @@ export const SOCIALS: SocialLink[] = [
         handle: '@svenlaa.eu',
         href: SITE.atproto.tealProfileUrl,
         accent: 'teal',
+        easterEgg: 'teal',
         rel: 'me',
     },
     {
@@ -69,7 +73,7 @@ export const SOCIALS: SocialLink[] = [
         handle: 'Svenlaa',
         href: 'https://github.com/Svenlaa',
         accent: 'green',
-        contribShades: true,
+        easterEgg: 'github',
         rel: 'me',
     },
     {
@@ -77,6 +81,7 @@ export const SOCIALS: SocialLink[] = [
         handle: '@Svenlaa',
         href: 'https://gitlab.com/Svenlaa',
         accent: 'peach',
+        easterEgg: 'gitlab',
         rel: 'me',
     },
     {
@@ -84,12 +89,14 @@ export const SOCIALS: SocialLink[] = [
         handle: 'sven.39',
         href: 'https://signal.me/#eu/QeOy4DCNpX_jmOxYPhOyaIJVPz7rcykYdx__Sz4Hub5QTQz4_7dIeKKwMg6mUcii',
         accent: 'blue',
+        easterEgg: 'signal',
     },
     {
         label: 'LinkedIn',
         handle: 'in/svenlaa',
         href: 'https://linkedin.com/in/svenlaa',
         accent: 'blue',
+        easterEgg: 'linkedin',
         rel: 'me',
     },
     {
@@ -97,11 +104,13 @@ export const SOCIALS: SocialLink[] = [
         handle: 'mail@svenlaa.com',
         href: 'mailto:mail@svenlaa.com',
         accent: 'green',
+        easterEgg: 'email',
     },
     {
         label: 'RSS',
         handle: '/feed.xml',
         href: '/feed.xml',
         accent: 'peach',
+        easterEgg: 'rss',
     },
 ];

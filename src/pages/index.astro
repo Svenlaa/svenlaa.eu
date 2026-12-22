@@ -38,8 +38,17 @@ const CONTRIB_SHADES = [
     'light-dark(#256d1b, #a6e3a1)',
 ] as const;
 
+const TANUKI_SHADES = [
+    'var(--color-yellow)',
+    'var(--color-peach)',
+    'light-dark(#dc3f24, #f5826c)',
+] as const;
+
 const getContribShade = (ch: string) =>
     CONTRIB_SHADES[ch >= 'A' && ch <= 'Z' ? 3 : 'bdfhk'.includes(ch) ? 2 : ch === 't' ? 1 : 0];
+
+const getTanukiShade = (ch: string) =>
+    TANUKI_SHADES[ch >= 'A' && ch <= 'Z' ? 2 : 'bdfhklt'.includes(ch) ? 1 : 0];
 ---
 
 <BaseLayout title={SITE.name} description={SITE.bio}>
@@ -150,6 +159,7 @@ const getContribShade = (ch: string) =>
                                 <a
                                     href={social.href}
                                     class="social-row"
+                                    data-egg={social.easterEgg}
                                     style={`--social-accent: ${accentVarMap[social.accent] ?? 'var(--accent)'}`}
                                     target={isExternal ? '_blank' : undefined}
                                     rel={
@@ -158,14 +168,68 @@ const getContribShade = (ch: string) =>
                                             : social.rel
                                     }
                                 >
-                                    <span class="social-label" aria-label={social.contribShades ? social.label : undefined}>
-                                        {social.contribShades
-                                            ? [...social.label].map((ch) => (
-                                                  <span class="contrib-char" style={`--char-color: ${getContribShade(ch)}`} aria-hidden="true">{ch}</span>
-                                              ))
-                                            : social.label}
+                                    <span
+                                        class="social-label"
+                                        aria-label={
+                                            social.easterEgg && !['teal', 'bluesky', 'email'].includes(social.easterEgg)
+                                                ? social.label
+                                                : undefined
+                                        }
+                                    >
+                                        {social.easterEgg === 'linkedin' ? (
+                                            <>
+                                                <span aria-hidden="true">Linked</span><span class="egg-in" aria-hidden="true">In</span>
+                                            </>
+                                        ) : social.easterEgg === 'github' ? (
+                                            [...social.label].map((ch) => (
+                                                <span class="egg-char" style={`--char-color: ${getContribShade(ch)}`} aria-hidden="true">{ch}</span>
+                                            ))
+                                        ) : social.easterEgg === 'gitlab' ? (
+                                            [...social.label].map((ch) => (
+                                                <span class="egg-char" style={`--char-color: ${getTanukiShade(ch)}`} aria-hidden="true">{ch}</span>
+                                            ))
+                                        ) : social.easterEgg === 'signal' ? (
+                                            [...social.label].map((ch, i) => (
+                                                <span class="egg-signal" style={`--i: ${i}`} aria-hidden="true">{ch}</span>
+                                            ))
+                                        ) : social.easterEgg === 'teal' ? (
+                                            <>
+                                                {social.label}
+                                                <span class="egg-eq" aria-hidden="true">
+                                                    <span /><span /><span />
+                                                </span>
+                                            </>
+                                        ) : social.easterEgg === 'email' ? (
+                                            <>
+                                                {social.label}
+                                                <svg class="egg-env" viewBox="0 0 16 15" width="15" height="14" aria-hidden="true">
+                                                    <path class="egg-env-flap" d="M1 6 8 10.2 15 6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                                                    <g class="egg-env-paper">
+                                                        <rect x="3.4" y="6.5" width="9.2" height="6" rx="0.7" fill="var(--surface-base)" stroke="currentColor" stroke-width="1.1" />
+                                                        <line x1="5.5" y1="8.7" x2="10.5" y2="8.7" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+                                                    </g>
+                                                    <path d="M1 6 8 10.2 15 6 V12.8 A1.2 1.2 0 0 1 13.8 14 H2.2 A1.2 1.2 0 0 1 1 12.8 Z" fill="var(--surface-base)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                                                    <line class="egg-env-seam" x1="1" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                                                </svg>
+                                            </>
+                                        ) : social.easterEgg === 'rss' ? (
+                                            [...social.label].map((ch, i) => (
+                                                <span class="egg-rss" style={`--i: ${i}`} aria-hidden="true">{ch}</span>
+                                            ))
+                                        ) : (
+                                            social.label
+                                        )}
                                     </span>
-                                    <span class="social-handle">{social.handle}</span>
+                                    <span class="social-handle">
+                                        {(social.easterEgg === 'bluesky' || social.easterEgg === 'teal') &&
+                                        social.handle.startsWith('@') ? (
+                                            <>
+                                                <span class="egg-at">@</span>{social.handle.slice(1)}
+                                            </>
+                                        ) : (
+                                            social.handle
+                                        )}
+                                    </span>
                                     <span class="social-arrow" aria-hidden="true">
                                         {isExternal ? '↗' : '→'}
                                     </span>
@@ -481,13 +545,197 @@ const getContribShade = (ch: string) =>
             color: var(--social-accent);
         }
 
-        &:hover .contrib-char {
+        &:hover .egg-char {
             color: var(--char-color);
+        }
+
+        &:hover .egg-in {
+            margin-inline-start: 0.14em;
+            padding-inline: 0.22em;
+            background: var(--color-blue);
+            color: var(--surface-base);
+        }
+
+        &:hover .egg-eq,
+        &:hover .egg-env {
+            opacity: 1;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            &:hover .egg-env-flap {
+                transform: scaleY(-0.95);
+            }
+
+            &:hover .egg-env-seam {
+                opacity: 0;
+            }
+
+            &:hover .egg-env-paper {
+                transform: translateY(-3.4px);
+                opacity: 1;
+            }
+        }
+
+        &:hover .egg-at {
+            color: var(--social-accent);
+        }
+
+        &[data-egg='rss']:hover .social-label {
+            color: inherit;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            &:hover .egg-eq span {
+                animation: egg-eq 0.75s ease-in-out infinite alternate;
+            }
+
+            &:hover .egg-eq span:nth-child(2) {
+                animation-delay: -0.35s;
+                animation-duration: 0.6s;
+            }
+
+            &:hover .egg-eq span:nth-child(3) {
+                animation-delay: -0.15s;
+                animation-duration: 0.85s;
+            }
+
+            &:hover .egg-signal {
+                animation: egg-ping 0.48s ease calc(var(--i) * 55ms) both;
+            }
+
+            &[data-egg='rss']:hover .egg-rss {
+                background: var(--color-peach);
+                color: light-dark(#ffffff, var(--mocha-base));
+                transition-delay: calc(var(--i) * 130ms);
+            }
+
+            &[data-egg='rss']:hover .egg-rss:first-child {
+                padding-inline-start: 0.22em;
+                margin-inline-start: -0.22em;
+            }
+
+            &[data-egg='rss']:hover .egg-rss:last-child {
+                padding-inline-end: 0.22em;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &[data-egg='rss']:hover .egg-rss {
+                background: var(--color-peach);
+                color: light-dark(#ffffff, var(--mocha-base));
+            }
+
+            &[data-egg='rss']:hover .egg-rss:first-child {
+                padding-inline-start: 0.22em;
+                margin-inline-start: -0.22em;
+            }
+
+            &[data-egg='rss']:hover .egg-rss:last-child {
+                padding-inline-end: 0.22em;
+            }
         }
     }
 
-    .contrib-char {
+    @keyframes egg-eq {
+        from {
+            transform: scaleY(0.28);
+        }
+        to {
+            transform: scaleY(1);
+        }
+    }
+
+    @keyframes egg-ping {
+        0% {
+            color: var(--text-primary);
+        }
+        45% {
+            color: light-dark(var(--latte-sky), var(--mocha-sky));
+        }
+        100% {
+            color: var(--color-blue);
+        }
+    }
+
+    .egg-char {
         transition: color 0.14s ease;
+    }
+
+    .egg-rss {
+        display: inline-block;
+        line-height: 1.2;
+        transition:
+            color 0.14s ease,
+            background-color 0.14s ease,
+            padding-inline 0.14s ease,
+            margin-inline 0.14s ease;
+
+        &:first-child {
+            border-radius: 3px 0 0 3px;
+        }
+
+        &:last-child {
+            border-radius: 0 3px 3px 0;
+        }
+    }
+
+    .egg-eq {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 1.5px;
+        height: 0.72em;
+        margin-inline-start: 0.4em;
+        opacity: 0;
+        transition: opacity 0.16s ease;
+
+        span {
+            width: 2px;
+            height: 100%;
+            border-radius: 1px;
+            background: currentColor;
+            transform-origin: bottom;
+        }
+    }
+
+    .egg-at {
+        transition: color 0.14s ease;
+    }
+
+    .egg-env {
+        display: inline-block;
+        margin-inline-start: 0.42em;
+        vertical-align: -0.1em;
+        overflow: visible;
+        opacity: 0;
+        transition: opacity 0.14s ease;
+    }
+
+    .egg-env-seam {
+        transition: opacity 0.14s ease 0.08s;
+    }
+
+    .egg-env-flap {
+        transform-box: fill-box;
+        transform-origin: center top;
+        transition: transform 0.24s ease 0.06s;
+    }
+
+    .egg-env-paper {
+        opacity: 0;
+        transition:
+            transform 0.28s ease 0.16s,
+            opacity 0.14s ease 0.14s;
+    }
+
+    .egg-in {
+        display: inline-block;
+        line-height: 1.2;
+        border-radius: 3px;
+        transition:
+            color 0.14s ease,
+            background-color 0.14s ease,
+            margin-inline-start 0.14s ease,
+            padding-inline 0.14s ease;
     }
 
     .social-label {
