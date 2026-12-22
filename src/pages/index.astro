@@ -171,7 +171,8 @@ const getTanukiShade = (ch: string) =>
                                     <span
                                         class="social-label"
                                         aria-label={
-                                            social.easterEgg && !['teal', 'bluesky', 'email'].includes(social.easterEgg)
+                                            social.easterEgg &&
+                                            !['teal', 'bluesky', 'email', 'signal'].includes(social.easterEgg)
                                                 ? social.label
                                                 : undefined
                                         }
@@ -187,10 +188,6 @@ const getTanukiShade = (ch: string) =>
                                         ) : social.easterEgg === 'gitlab' ? (
                                             [...social.label].map((ch) => (
                                                 <span class="egg-char" style={`--char-color: ${getTanukiShade(ch)}`} aria-hidden="true">{ch}</span>
-                                            ))
-                                        ) : social.easterEgg === 'signal' ? (
-                                            [...social.label].map((ch, i) => (
-                                                <span class="egg-signal" style={`--i: ${i}`} aria-hidden="true">{ch}</span>
                                             ))
                                         ) : social.easterEgg === 'teal' ? (
                                             <>
@@ -231,7 +228,16 @@ const getTanukiShade = (ch: string) =>
                                         )}
                                     </span>
                                     <span class="social-arrow" aria-hidden="true">
-                                        {isExternal ? '↗' : '→'}
+                                        {social.easterEgg === 'signal' ? (
+                                            <span class="egg-signal-status">
+                                                <span class="egg-signal-arrow">↗</span>
+                                                <span class="egg-signal-checks">
+                                                    <span class="egg-check egg-check--1">✓</span><span class="egg-check egg-check--2">✓</span>
+                                                </span>
+                                            </span>
+                                        ) : (
+                                            isExternal ? '↗' : '→'
+                                        )}
                                     </span>
                                 </a>
                             </li>
@@ -599,23 +605,45 @@ const getTanukiShade = (ch: string) =>
                 animation-duration: 0.85s;
             }
 
-            &:hover .egg-signal {
-                animation: egg-ping 0.48s ease calc(var(--i) * 55ms) both;
+            &[data-egg='signal']:hover .social-arrow {
+                color: var(--text-muted);
+            }
+
+            &[data-egg='signal']:hover .egg-signal-arrow {
+                transform: translate(5px, -5px);
+                opacity: 0;
+            }
+
+            &[data-egg='signal']:hover .egg-check--1 {
+                opacity: 1;
+                transform: scale(1);
+                transition-delay: 0.16s;
+            }
+
+            &[data-egg='signal']:hover .egg-check--2 {
+                opacity: 1;
+                transform: scale(1);
+                transition-delay: 0.42s;
+            }
+
+            &[data-egg='signal']:hover .egg-signal-checks {
+                color: var(--color-blue);
+                transition-delay: 0.42s;
             }
 
             &[data-egg='rss']:hover .egg-rss {
                 background: var(--color-peach);
                 color: light-dark(#ffffff, var(--mocha-base));
-                transition-delay: calc(var(--i) * 130ms);
+                transition-delay: calc(var(--i) * 75ms);
             }
 
             &[data-egg='rss']:hover .egg-rss:first-child {
-                padding-inline-start: 0.22em;
-                margin-inline-start: -0.22em;
+                padding-inline-start: 0.12em;
+                margin-inline-start: -0.12em;
             }
 
             &[data-egg='rss']:hover .egg-rss:last-child {
-                padding-inline-end: 0.22em;
+                padding-inline-end: 0.12em;
             }
         }
 
@@ -626,12 +654,12 @@ const getTanukiShade = (ch: string) =>
             }
 
             &[data-egg='rss']:hover .egg-rss:first-child {
-                padding-inline-start: 0.22em;
-                margin-inline-start: -0.22em;
+                padding-inline-start: 0.12em;
+                margin-inline-start: -0.12em;
             }
 
             &[data-egg='rss']:hover .egg-rss:last-child {
-                padding-inline-end: 0.22em;
+                padding-inline-end: 0.12em;
             }
         }
     }
@@ -645,16 +673,37 @@ const getTanukiShade = (ch: string) =>
         }
     }
 
-    @keyframes egg-ping {
-        0% {
-            color: var(--text-primary);
-        }
-        45% {
-            color: light-dark(var(--latte-sky), var(--mocha-sky));
-        }
-        100% {
-            color: var(--color-blue);
-        }
+    .egg-signal-status {
+        display: inline-grid;
+        place-items: center;
+    }
+
+    .egg-signal-arrow,
+    .egg-signal-checks {
+        grid-area: 1 / 1;
+    }
+
+    .egg-signal-arrow {
+        transition:
+            transform 0.24s ease,
+            opacity 0.2s ease;
+    }
+
+    .egg-signal-checks {
+        display: inline-flex;
+        letter-spacing: -0.24em;
+        padding-inline-end: 0.24em;
+        font-size: 0.92em;
+        transition: color 0.18s ease;
+    }
+
+    .egg-check {
+        display: inline-block;
+        opacity: 0;
+        transform: scale(0.6);
+        transition:
+            opacity 0.16s ease,
+            transform 0.2s ease;
     }
 
     .egg-char {
@@ -663,7 +712,8 @@ const getTanukiShade = (ch: string) =>
 
     .egg-rss {
         display: inline-block;
-        line-height: 1.2;
+        line-height: 1.15;
+        padding-bottom: 0.05em;
         transition:
             color 0.14s ease,
             background-color 0.14s ease,
