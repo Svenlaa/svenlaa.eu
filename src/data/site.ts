@@ -3,6 +3,7 @@ export interface SocialLink {
     handle: string;
     href: string;
     accent: 'blue' | 'teal' | 'green' | 'peach' | 'mauve' | 'sapphire' | 'red' | 'subtext';
+    contribShades?: boolean;
     rel?: string;
 }
 
@@ -58,7 +59,7 @@ export const SOCIALS: SocialLink[] = [
     },
     {
         label: 'teal.fm',
-        handle: 'svenlaa.eu',
+        handle: '@svenlaa.eu',
         href: SITE.atproto.tealProfileUrl,
         accent: 'teal',
         rel: 'me',
@@ -67,21 +68,22 @@ export const SOCIALS: SocialLink[] = [
         label: 'GitHub',
         handle: 'Svenlaa',
         href: 'https://github.com/Svenlaa',
-        accent: 'subtext',
+        accent: 'green',
+        contribShades: true,
         rel: 'me',
     },
     {
         label: 'GitLab',
-        handle: 'Svenlaa',
+        handle: '@Svenlaa',
         href: 'https://gitlab.com/Svenlaa',
         accent: 'peach',
         rel: 'me',
     },
     {
         label: 'Signal',
-        handle: 'svenlaa',
+        handle: 'sven.39',
         href: 'https://signal.me/#eu/QeOy4DCNpX_jmOxYPhOyaIJVPz7rcykYdx__Sz4Hub5QTQz4_7dIeKKwMg6mUcii',
-        accent: 'sapphire',
+        accent: 'blue',
     },
     {
         label: 'LinkedIn',
@@ -100,6 +102,6 @@ export const SOCIALS: SocialLink[] = [
         label: 'RSS',
         handle: '/feed.xml',
         href: '/feed.xml',
-        accent: 'red',
+        accent: 'peach',
     },
 ];

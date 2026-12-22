@@ -30,6 +30,16 @@ const accentVarMap: Record<string, string> = {
     red: 'var(--color-red)',
     subtext: 'var(--text-secondary)',
 };
+
+const CONTRIB_SHADES = [
+    'light-dark(#4ea83a, #5da664)',
+    'light-dark(#40962e, #74bd79)',
+    'light-dark(#328123, #8dd18d)',
+    'light-dark(#256d1b, #a6e3a1)',
+] as const;
+
+const getContribShade = (ch: string) =>
+    CONTRIB_SHADES[ch >= 'A' && ch <= 'Z' ? 3 : 'bdfhk'.includes(ch) ? 2 : ch === 't' ? 1 : 0];
 ---
 
 <BaseLayout title={SITE.name} description={SITE.bio}>
@@ -148,7 +158,13 @@ const accentVarMap: Record<string, string> = {
                                             : social.rel
                                     }
                                 >
-                                    <span class="social-label">{social.label}</span>
+                                    <span class="social-label" aria-label={social.contribShades ? social.label : undefined}>
+                                        {social.contribShades
+                                            ? [...social.label].map((ch) => (
+                                                  <span class="contrib-char" style={`--char-color: ${getContribShade(ch)}`} aria-hidden="true">{ch}</span>
+                                              ))
+                                            : social.label}
+                                    </span>
                                     <span class="social-handle">{social.handle}</span>
                                     <span class="social-arrow" aria-hidden="true">
                                         {isExternal ? '↗' : '→'}
@@ -464,6 +480,14 @@ const accentVarMap: Record<string, string> = {
         &:hover .social-arrow {
             color: var(--social-accent);
         }
+
+        &:hover .contrib-char {
+            color: var(--char-color);
+        }
+    }
+
+    .contrib-char {
+        transition: color 0.14s ease;
     }
 
     .social-label {
