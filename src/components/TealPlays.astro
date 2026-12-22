@@ -34,7 +34,13 @@ function formatArtistList(artists: string[]): string {
     data-jetstream={SITE.atproto.jetstreamUrl}
     data-poll-ms={SITE.atproto.pollIntervalMs}
 >
-    <span class="teal-text"><span
+    <a
+        href={SITE.atproto.tealProfileUrl}
+        class="teal-link"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="View listening history on teal.fm"
+    ><span
         class="teal-dot"
         data-teal-dot
         data-live="false"
@@ -48,13 +54,18 @@ function formatArtistList(artists: string[]): string {
             class="teal-when"
             datetime={activeTrack?.time ?? ''}
             data-teal-when={activeTrack?.time ?? ''}
-        ></time>
-        <span class="teal-source">on&nbsp;<a
-            href={SITE.atproto.tealProfileUrl}
-            class="teal-link"
-            target="_blank"
-            rel="noopener noreferrer"
-        >teal.fm</a></span></span>
+        ></time><svg
+            class="teal-arrow"
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        ><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg><span class="sr-only"> (view listening history on teal.fm)</span></a>
 </p>
 
 <script>
@@ -299,30 +310,50 @@ function formatArtistList(artists: string[]): string {
         }
     }
 
-    .teal-text {
+    .teal-link {
+        color: inherit;
+        text-decoration: none;
         overflow-wrap: break-word;
+        border-radius: 4px;
+
+        &:hover,
+        &:focus-visible {
+            .teal-track {
+                color: var(--color-teal);
+            }
+
+            .teal-arrow {
+                color: var(--color-teal);
+                opacity: 1;
+            }
+        }
     }
 
     .teal-track {
         color: var(--text-primary);
         font-weight: 550;
+        transition: color 150ms ease;
     }
 
     .teal-artist {
         color: var(--text-muted);
     }
 
-    .teal-source {
-        white-space: nowrap;
+    .teal-arrow {
+        display: inline-block;
+        vertical-align: -0.15em;
+        margin-inline-start: 0.25rem;
+        opacity: 0.55;
+        transition:
+            color 150ms ease,
+            opacity 150ms ease,
+            transform 150ms ease;
     }
 
-    .teal-link {
-        color: var(--text-muted);
-        text-decoration-color: color-mix(in oklch, var(--text-muted) 45%, transparent);
-
-        &:hover {
-            color: var(--color-teal);
-            text-decoration-color: var(--color-teal);
+    @media (prefers-reduced-motion: no-preference) {
+        .teal-link:hover .teal-arrow,
+        .teal-link:focus-visible .teal-arrow {
+            transform: translate(1px, -1px);
         }
     }
 </style>
