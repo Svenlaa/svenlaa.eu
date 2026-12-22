@@ -764,6 +764,7 @@
     ::view-transition-group(vt-blog),
     ::view-transition-group(vt-puzzle-alarm),
     ::view-transition-group(vt-puzzle-alarm-icon),
+    ::view-transition-group(active-nav-bg),
     ::view-transition-group(active-tag-bg),
     ::view-transition-group(.post-title) {
         animation-duration: 0.3s;
@@ -778,6 +779,8 @@
     ::view-transition-new(vt-puzzle-alarm),
     ::view-transition-old(vt-puzzle-alarm-icon),
     ::view-transition-new(vt-puzzle-alarm-icon),
+    ::view-transition-old(active-nav-bg),
+    ::view-transition-new(active-nav-bg),
     ::view-transition-old(active-tag-bg),
     ::view-transition-new(active-tag-bg) {
         height: 100%;

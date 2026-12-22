@@ -36,7 +36,8 @@ function isActive(href: string): boolean {
                             class:list={['nav-link', { 'is-active': active }]}
                             aria-current={active ? 'page' : undefined}
                         >
-                            {item.label}
+                            <span class="nav-bg" aria-hidden="true"></span>
+                            <span class="nav-label">{item.label}</span>
                         </a>
                     );
                 })
@@ -107,31 +108,133 @@ function isActive(href: string): boolean {
     }
 
     .site-nav {
+        position: relative;
+        isolation: isolate;
         justify-self: center;
         display: flex;
         align-items: center;
-        gap: 0.15rem;
+        gap: 0;
+    }
+
+    .site-nav::before {
+        content: '';
+        position: absolute;
+        position-anchor: --nav-hover;
+        inset-block-start: anchor(self-start);
+        inset-block-end: anchor(self-end);
+        inset-inline-start: anchor(self-start);
+        inset-inline-end: anchor(self-end);
+        border-radius: var(--radius-sm);
+        background: var(--surface-mantle);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 0;
+        transition: opacity 0.16s ease;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .site-nav::before {
+            transition:
+                inset 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.16s ease;
+        }
+    }
+
+    .site-nav:has(.nav-link:hover:not(.is-active))::before,
+    .site-nav:has(.nav-link:focus-visible:not(.is-active)):not(:has(.nav-link:hover))::before {
+        opacity: 1;
     }
 
     .nav-link {
         position: relative;
-        padding: 0.34rem 0.75rem;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        padding: 0.34rem 0.78rem;
         border-radius: var(--radius-sm);
         font-size: 0.88rem;
         font-weight: 500;
         color: var(--text-secondary);
         text-decoration: none;
-        transition: color 0.16s ease, background-color 0.16s ease;
+        transition: color 0.16s ease;
 
-        &:hover {
+        &:hover,
+        &:focus-visible {
             color: var(--text-primary);
-            background: var(--surface-mantle);
         }
 
         &.is-active {
-            color: var(--text-primary);
+            color: var(--accent);
             font-weight: 600;
-            background: var(--surface-mantle);
+
+            & .nav-bg {
+                opacity: 1;
+                view-transition-name: active-nav-bg;
+            }
+        }
+    }
+
+    .site-nav .nav-link:where(.is-active),
+    .site-nav:where(:not(:has(.is-active))) .nav-link:where(:first-child) {
+        anchor-name: --nav-hover;
+    }
+
+    .site-nav:where(:has(.nav-link:focus-visible)) .nav-link:where(:not(:focus-visible)) {
+        anchor-name: none;
+    }
+
+    .site-nav .nav-link:where(:focus-visible) {
+        anchor-name: --nav-hover;
+    }
+
+    .site-nav:where(:has(.nav-link:hover)) .nav-link:where(:not(:hover)) {
+        anchor-name: none;
+    }
+
+    .site-nav .nav-link:where(:hover) {
+        anchor-name: --nav-hover;
+    }
+
+    .nav-bg {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-sm);
+        background: var(--accent-soft);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .nav-label {
+        position: relative;
+        z-index: 1;
+    }
+
+    @media (forced-colors: active) {
+        .site-nav::before {
+            background: transparent;
+            border: 1px solid CanvasText;
+        }
+
+        .nav-bg {
+            background: transparent;
+            border: 1.5px solid Highlight;
+        }
+    }
+
+    @supports not (position-anchor: --nav-hover) {
+        .site-nav::before {
+            content: none;
+        }
+
+        .nav-link {
+            transition:
+                color 0.16s ease,
+                background-color 0.16s ease;
+
+            &:not(.is-active):is(:hover, :focus-visible) {
+                background: var(--surface-mantle);
+            }
         }
     }
 
@@ -174,11 +277,11 @@ function isActive(href: string): boolean {
         }
 
         .site-nav {
-            gap: 0.05rem;
+            gap: 0;
         }
 
         .nav-link {
-            padding: 0.3rem 0.5rem;
+            padding: 0.3rem 0.55rem;
             font-size: 0.84rem;
         }
     }
