@@ -1,0 +1,177 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+    currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+function isActive(href: string): boolean {
+    if (href === '/') return currentPath === '/' || currentPath === '';
+    return currentPath.startsWith(href);
+}
+---
+
+<header class="site-header">
+    <div class="shell header-inner">
+        <a href="/" class="brand" aria-label={`${SITE.domain} · Home`}>
+            <span class="brand-text">
+                <strong>Svenlaa</strong><span class="brand-tld">.eu</span>
+            </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+            {
+                SITE.nav.map((item) => {
+                    const active = isActive(item.href);
+                    return (
+                        <a
+                            href={item.href}
+                            class:list={['nav-link', { 'is-active': active }]}
+                            aria-current={active ? 'page' : undefined}
+                        >
+                            {item.label}
+                        </a>
+                    );
+                })
+            }
+        </nav>
+
+        <div class="header-actions">
+            <button
+                type="button"
+                class="icon-btn"
+                commandfor="quick-jump"
+                command="show-modal"
+                aria-label="Search site"
+                title="Search (Ctrl/⌘ + K)"
+            >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7.5"></circle>
+                    <path d="m20 20-3.8-3.8"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<style>
+    .site-header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 40;
+        background: color-mix(in oklch, var(--surface-base) 82%, transparent);
+        backdrop-filter: blur(12px) saturate(140%);
+        border-bottom: 1px solid var(--border-subtle);
+        view-transition-name: site-header;
+    }
+
+    .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+    }
+
+    .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        text-decoration: none;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 0.98rem;
+        letter-spacing: -0.02em;
+
+        &:hover .brand-tld {
+            color: var(--accent);
+        }
+    }
+
+    .brand-text strong {
+        font-weight: 700;
+    }
+
+    .brand-tld {
+        color: var(--text-muted);
+        font-weight: 500;
+        transition: color 0.16s ease;
+    }
+
+    .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.15rem;
+    }
+
+    .nav-link {
+        position: relative;
+        padding: 0.34rem 0.75rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color 0.16s ease, background-color 0.16s ease;
+
+        &:hover {
+            color: var(--text-primary);
+            background: var(--surface-mantle);
+        }
+
+        &.is-active {
+            color: var(--text-primary);
+            font-weight: 600;
+            background: var(--surface-mantle);
+        }
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.2rem;
+    }
+
+    .icon-btn {
+        display: grid;
+        place-items: center;
+        inline-size: 2rem;
+        block-size: 2rem;
+        padding: 0;
+        border-radius: var(--radius-sm);
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition:
+            color 0.16s ease,
+            background-color 0.16s ease;
+
+        &:hover {
+            color: var(--text-primary);
+            background: var(--surface-mantle);
+        }
+    }
+
+    @media (width < 540px) {
+        .header-inner {
+            gap: 0.5rem;
+            min-block-size: 3.35rem;
+        }
+
+        .brand {
+            font-size: 0.9rem;
+        }
+
+        .site-nav {
+            gap: 0.05rem;
+        }
+
+        .nav-link {
+            padding: 0.3rem 0.52rem;
+            font-size: 0.84rem;
+        }
+    }
+</style>

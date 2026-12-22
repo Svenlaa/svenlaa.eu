@@ -1,0 +1,114 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import QuickJumpDialog from '../components/QuickJumpDialog.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+    title: string;
+    description?: string;
+    canonical?: string;
+    mood?: 'default' | 'warm' | 'pink' | 'mistral';
+    showProgress?: boolean;
+    ogType?: 'website' | 'article';
+    ogImage?: string;
+    publishedTime?: string;
+    standardDocumentUri?: string;
+}
+
+const {
+    title,
+    description = SITE.bio,
+    canonical = new URL(Astro.url.pathname, SITE.url).toString(),
+    mood = 'default',
+    showProgress = false,
+    ogType = 'website',
+    ogImage = `${SITE.url}/og.jpg`,
+    publishedTime,
+    standardDocumentUri,
+} = Astro.props;
+
+const fullTitle = title === SITE.name ? `${SITE.name} · ${SITE.author}` : `${title} · ${SITE.name}`;
+
+const speculationRules = JSON.stringify({
+    prefetch: [
+        {
+            tag: 'site-prefetch',
+            where: {
+                and: [
+                    { href_matches: '/*' },
+                    { not: { href_matches: '/feed.xml' } },
+                    { not: { selector_matches: '.do-not-prerender' } },
+                ],
+            },
+            eagerness: 'eager',
+        },
+    ],
+    prerender: [
+        {
+            tag: 'site-prerender',
+            where: {
+                and: [
+                    { href_matches: '/*' },
+                    { not: { href_matches: '/feed.xml' } },
+                    { not: { selector_matches: '.do-not-prerender' } },
+                ],
+            },
+            eagerness: 'moderate',
+        },
+    ],
+});
+---
+
+<!doctype html>
+<html lang="en" data-mood={mood !== 'default' ? mood : undefined}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="light dark" />
+
+        <title>{fullTitle}</title>
+        <meta name="description" content={description} />
+        <meta name="author" content={SITE.author} />
+        <link rel="canonical" href={canonical} />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS Feed`} href="/feed.xml" />
+        {standardDocumentUri && <link rel="site.standard.document" href={standardDocumentUri} />}
+
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:type" content={ogType} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={ogImage} />
+        <meta name="twitter:card" content="summary_large_image" />
+        {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
+        <!-- Ensure above-the-fold main content is parsed before cross-document view transitions snapshot -->
+        <link rel="expect" href="#main-content" blocking="render" />
+
+        <!-- Speculative prerendering for instant MPA navigation -->
+        <script type="speculationrules" is:inline set:html={speculationRules} />
+    </head>
+    <body>
+        <a href="#main-content" class="skip-link">Skip to content</a>
+
+        {showProgress && <div class="scroll-progress" aria-hidden="true" />}
+
+        <SiteHeader currentPath={Astro.url.pathname} />
+
+        <main id="main-content" style="view-transition-name: page-body">
+            <slot />
+        </main>
+
+        <SiteFooter />
+        <QuickJumpDialog />
+
+        <script>
+            import '../scripts/platform';
+        </script>
+    </body>
+</html>

@@ -1,0 +1,630 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE } from '../../../data/site';
+import puzzleLogo from '../../../assets/puzzle-alarm/logo.png';
+import imgHome from '../../../assets/puzzle-alarm/home.png';
+import imgSuguru from '../../../assets/puzzle-alarm/suguru.png';
+import imgSudoku from '../../../assets/puzzle-alarm/mini-sudoku.png';
+import imgEditor from '../../../assets/puzzle-alarm/editor.png';
+
+const screenshots = [
+    {
+        src: imgHome,
+        title: 'Home & Clock',
+        caption: 'Upcoming alarms and practice mode, styled with Material You.',
+    },
+    {
+        src: imgSuguru,
+        title: 'Suguru Alarm',
+        caption: 'Fill every bold-outlined region 1-N without identical digits touching, even diagonally.',
+    },
+    {
+        src: imgSudoku,
+        title: 'Mini Sudoku (6x6)',
+        caption: 'Morning-friendly 6x6 Sudoku with active region highlight and live conflict feedback.',
+    },
+    {
+        src: imgEditor,
+        title: 'Alarm Editor',
+        caption: 'Pick Suguru, Mini Sudoku, or Random, plus Easy, Medium, or Hard difficulty per alarm.',
+    },
+];
+---
+
+<BaseLayout
+    title="Puzzle Alarm"
+    description="Wake up by solving a Suguru or Mini Sudoku. No ads, 100% offline."
+    ogImage={`${SITE.url}/apps/puzzle-alarm/feature.png`}
+>
+    <div class="shell pa-page">
+        <header class="pa-hero">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="/apps/" class="back-link">
+                    <span aria-hidden="true">←</span> <span class="vt-inline" style="view-transition-name: vt-apps">Apps</span>
+                </a>
+            </nav>
+            <div class="pa-identity">
+                <Image
+                    src={puzzleLogo}
+                    alt=""
+                    widths={[112, 224]}
+                    sizes="56px"
+                    class="pa-icon"
+                    style="view-transition-name: vt-puzzle-alarm-icon"
+                />
+                <h1 class="pa-title"><span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span></h1>
+            </div>
+            <p class="pa-lead">
+                A minimal, privacy-focused alarm clock that only turns off once a logic puzzle is solved. Instead of
+                mashing snooze and falling back asleep, spend a minute waking up your brain with a fresh
+                <strong>Suguru</strong> or <strong>6x6 Mini Sudoku</strong>.
+            </p>
+            <p class="pa-meta">
+                <a href="/apps/puzzle-alarm/privacy/">Privacy Policy</a>
+            </p>
+        </header>
+
+        <section aria-label="App screenshots">
+            <div class="pa-gallery">
+                {
+                    screenshots.map((shot, i) => (
+                        <button
+                            type="button"
+                            class="shot-trigger"
+                            data-lightbox-index={i}
+                            data-title={shot.title}
+                            data-caption={shot.caption}
+                            aria-label={`View ${shot.title} screenshot`}
+                        >
+                            <Image
+                                src={shot.src}
+                                alt={`${shot.title} - ${shot.caption}`}
+                                widths={[200, 420]}
+                                sizes="(max-width: 600px) 44vw, 175px"
+                            />
+                        </button>
+                    ))
+                }
+            </div>
+        </section>
+
+        <section class="pa-highlights" aria-labelledby="how-it-works-heading">
+            <h2 id="how-it-works-heading" class="section-title">How it works</h2>
+            <ul class="highlight-list">
+                <li>When the alarm rings, a freshly generated puzzle appears right over the lock screen.</li>
+                <li>Every tap on the board silences the alarm for 15 seconds so you can think in peace.</li>
+                <li>Stop tapping, and the alarm starts ringing again.</li>
+                <li>Solve the puzzle to dismiss the alarm completely.</li>
+            </ul>
+        </section>
+
+        <!-- Early Access Signup (color-coded mockup surface until /api endpoint exists) -->
+        <section class="signup-surface" id="early-access" aria-labelledby="signup-heading">
+            <h2 id="signup-heading" class="signup-title">Early access</h2>
+            <p class="signup-copy">
+                Google Play requires 12 closed testers before a public release. Enter your Google Play email to join
+                the test track.
+            </p>
+
+            <form class="signup-form" id="pa-signup-form" novalidate>
+                <div class="field">
+                    <label for="tester-email" class="field-label">Google Play email</label>
+                    <span id="tester-email-hint" class="field-hint">Format: you@example.com</span>
+                    <div class="field-row">
+                        <input
+                            type="email"
+                            id="tester-email"
+                            name="email"
+                            required
+                            autocomplete="email"
+                            inputmode="email"
+                            placeholder="you@example.com"
+                            aria-describedby="tester-email-hint"
+                            aria-invalid="false"
+                            data-error="tester-email-error"
+                            class="field-input"
+                        />
+                        <button type="submit" class="btn btn--primary">Join test</button>
+                    </div>
+                    <p id="tester-email-error" class="field-error">
+                        Enter a valid email address in the format you@example.com.
+                    </p>
+                </div>
+                <p id="signup-status" class="signup-status" role="status" aria-live="polite" hidden></p>
+            </form>
+        </section>
+    </div>
+
+    <!-- Native Top-Layer Lightbox Dialog -->
+    <dialog id="shot-lightbox" closedby="any" aria-labelledby="lightbox-title" class="lightbox-dialog">
+        <div class="lightbox-shell">
+            <header class="lightbox-head">
+                <div>
+                    <h2 id="lightbox-title" class="lightbox-title">Screenshot</h2>
+                    <p id="lightbox-caption" class="lightbox-caption"></p>
+                </div>
+                <button
+                    type="button"
+                    class="lightbox-close"
+                    commandfor="shot-lightbox"
+                    command="close"
+                    aria-label="Close screenshot preview"
+                    title="Close (Esc)"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18"></path>
+                        <path d="m6 6 12 12"></path>
+                    </svg>
+                </button>
+            </header>
+
+            <div class="lightbox-stage">
+                <button type="button" class="lightbox-nav" id="lightbox-prev" aria-label="Previous screenshot">
+                    ←
+                </button>
+                <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+                <button type="button" class="lightbox-nav" id="lightbox-next" aria-label="Next screenshot">
+                    →
+                </button>
+            </div>
+        </div>
+    </dialog>
+</BaseLayout>
+
+<script>
+    // 1. Lightbox
+    const dialog = document.getElementById('shot-lightbox') as HTMLDialogElement | null;
+    const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const titleEl = document.getElementById('lightbox-title');
+    const captionEl = document.getElementById('lightbox-caption');
+    const prevBtn = document.getElementById('lightbox-prev');
+    const nextBtn = document.getElementById('lightbox-next');
+    const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lightbox-index]'));
+
+    if (dialog && imgEl && triggers.length > 0) {
+        const slides = triggers.map((btn) => {
+            const img = btn.querySelector('img');
+            return {
+                src: img?.currentSrc || img?.src || '',
+                alt: img?.alt || '',
+                title: btn.dataset.title || '',
+                caption: btn.dataset.caption || '',
+            };
+        });
+
+        let current = 0;
+
+        const showSlide = (idx: number) => {
+            current = ((idx % slides.length) + slides.length) % slides.length;
+            const slide = slides[current];
+            imgEl.src = slide.src;
+            imgEl.alt = slide.alt;
+            if (titleEl) titleEl.textContent = `${slide.title} (${current + 1}/${slides.length})`;
+            if (captionEl) captionEl.textContent = slide.caption;
+        };
+
+        triggers.forEach((btn, i) => {
+            btn.addEventListener('click', () => {
+                showSlide(i);
+                dialog.showModal();
+            });
+        });
+
+        prevBtn?.addEventListener('click', () => showSlide(current - 1));
+        nextBtn?.addEventListener('click', () => showSlide(current + 1));
+
+        dialog.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                showSlide(current - 1);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                showSlide(current + 1);
+            }
+        });
+    }
+
+    // 2. Email signup form with :user-invalid + ARIA sync (UI mockup)
+    const form = document.getElementById('pa-signup-form') as HTMLFormElement | null;
+    const emailInput = document.getElementById('tester-email') as HTMLInputElement | null;
+    const statusEl = document.getElementById('signup-status');
+
+    if (form && emailInput && statusEl) {
+        let hasBlurred = false;
+
+        const linkError = (shown: boolean) => {
+            const errorId = emailInput.dataset.error;
+            if (!errorId) return;
+            const ids = (emailInput.getAttribute('aria-describedby') || '')
+                .split(/\s+/)
+                .filter((id) => id && id !== errorId);
+            if (shown) ids.push(errorId);
+            if (ids.length) emailInput.setAttribute('aria-describedby', ids.join(' '));
+            else emailInput.removeAttribute('aria-describedby');
+        };
+
+        const syncState = (forceCheck = false) => {
+            const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+            const invalid = supportsUserInvalid
+                ? emailInput.matches(':user-invalid') || (forceCheck && !emailInput.validity.valid)
+                : (hasBlurred || forceCheck) && !emailInput.validity.valid;
+
+            emailInput.classList.toggle('is-invalid-fallback', invalid);
+            emailInput.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+            linkError(invalid);
+        };
+
+        emailInput.addEventListener('blur', () => {
+            hasBlurred = true;
+            syncState();
+        });
+
+        emailInput.addEventListener('input', () => {
+            if (hasBlurred || emailInput.getAttribute('aria-invalid') === 'true') {
+                syncState();
+            }
+            statusEl.hidden = true;
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            hasBlurred = true;
+            if (!emailInput.checkValidity()) {
+                syncState(true);
+                emailInput.focus();
+                return;
+            }
+            syncState(false);
+            statusEl.textContent = `Queued ${emailInput.value.trim()} - ready for backend wiring.`;
+            statusEl.hidden = false;
+            form.reset();
+            hasBlurred = false;
+            emailInput.setAttribute('aria-invalid', 'false');
+            linkError(false);
+        });
+    }
+</script>
+
+<style>
+    .pa-page {
+        display: grid;
+        gap: 2.25rem;
+    }
+
+    .pa-hero {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .back-link {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        justify-self: start;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+
+    .pa-identity {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+    }
+
+    .pa-icon {
+        width: 3.35rem;
+        height: 3.35rem;
+        border-radius: 22.5%;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+    }
+
+    @media (width < 480px) {
+        .pa-identity {
+            gap: 0.7rem;
+        }
+
+        .pa-icon {
+            width: 2.75rem;
+            height: 2.75rem;
+        }
+    }
+
+    .pa-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.75rem, 3.8vw, 2.35rem);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+    }
+
+    .pa-lead {
+        margin: 0;
+        font-size: 1.04rem;
+        line-height: 1.68;
+        color: var(--text-secondary);
+
+        & strong {
+            color: var(--text-primary);
+            font-weight: 560;
+        }
+    }
+
+    .pa-meta {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+
+    /* Clean 4-up screenshot strip */
+    .pa-gallery {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    @media (width < 580px) {
+        .pa-gallery {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .shot-trigger {
+        padding: 0;
+        border: 2px solid var(--border-strong);
+        border-radius: 1rem;
+        overflow: hidden;
+        background: var(--surface-crust);
+        cursor: zoom-in;
+        transition: transform 0.2s ease, border-color 0.16s ease;
+
+        & img {
+            width: 100%;
+            display: block;
+        }
+
+        &:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+        }
+    }
+
+    .pa-highlights {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    /* Plain highlight bullets */
+    .highlight-list {
+        margin: 0;
+        padding-inline-start: 1.2rem;
+        display: grid;
+        gap: 0.55rem;
+        color: var(--text-secondary);
+        font-size: 0.96rem;
+        line-height: 1.6;
+
+        & strong {
+            color: var(--text-primary);
+            font-weight: 560;
+        }
+    }
+
+    /* Color-coded mockup surface (Catppuccin Peach/Yellow tint + dashed border) */
+    .signup-surface {
+        --demo-tone: var(--color-peach);
+        padding: 1.15rem 1.25rem;
+        border-radius: var(--radius-md);
+        background: color-mix(in oklch, var(--demo-tone) 10%, var(--surface-base));
+        border: 1.5px dashed color-mix(in oklch, var(--demo-tone) 60%, transparent);
+        display: grid;
+        gap: 0.65rem;
+    }
+
+    .signup-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 1.05rem;
+        font-weight: 650;
+    }
+
+    .signup-copy {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--text-secondary);
+    }
+
+    .signup-form {
+        display: grid;
+        gap: 0.55rem;
+    }
+
+    .field {
+        display: grid;
+        gap: 0.25rem;
+    }
+
+    .field-label {
+        font-size: 0.85rem;
+        font-weight: 560;
+        color: var(--text-primary);
+    }
+
+    .field-hint {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--text-muted);
+    }
+
+    .field-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.15rem;
+    }
+
+    @media (width < 460px) {
+        .field-row .btn {
+            width: 100%;
+        }
+    }
+
+    .field-input {
+        flex: 1 1 14rem;
+        min-width: 0;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface-paper);
+        font-size: 0.95rem;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+
+        &:is(:user-invalid, .is-invalid-fallback) {
+            border-color: var(--color-red);
+            background: color-mix(in oklch, var(--color-red) 7%, var(--surface-paper));
+        }
+
+        &:user-valid {
+            border-color: var(--color-green);
+        }
+    }
+
+    .field-error {
+        display: none;
+        margin: 0.2rem 0 0;
+        font-size: 0.82rem;
+        color: var(--color-red);
+    }
+
+    .field:has(.field-input:is(:user-invalid, .is-invalid-fallback)) .field-error {
+        display: block;
+    }
+
+    .signup-status {
+        margin: 0.25rem 0 0;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--color-green);
+    }
+
+    .lightbox-close {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        inline-size: 2rem;
+        block-size: 2rem;
+        padding: 0;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+
+        &:hover {
+            color: var(--text-primary);
+            background: var(--surface-mantle);
+            border-color: var(--border-subtle);
+        }
+    }
+
+    /* Lightbox Dialog */
+    .lightbox-dialog {
+        width: min(calc(100vw - 2rem), 42rem);
+        max-block-size: 92svh;
+        overflow: hidden;
+    }
+
+    .lightbox-shell {
+        display: grid;
+        grid-template-rows: auto 1fr;
+    }
+
+    .lightbox-head {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.15rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lightbox-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 1rem;
+        font-weight: 650;
+    }
+
+    .lightbox-caption {
+        margin: 0.2rem 0 0;
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+    }
+
+    .lightbox-stage {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1.25rem;
+        background: var(--surface-mantle);
+    }
+
+    .lightbox-img {
+        max-block-size: 72svh;
+        max-inline-size: 100%;
+        width: auto;
+        margin-inline: auto;
+        border-radius: 1.25rem;
+        border: 3px solid var(--surface-crust);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .lightbox-nav {
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface-paper);
+        color: var(--text-primary);
+        cursor: pointer;
+        font-family: var(--font-mono);
+
+        &:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+    }
+
+    @media (width < 520px) {
+        .lightbox-dialog {
+            width: calc(100vw - 1rem);
+        }
+
+        .lightbox-head {
+            padding: 0.8rem 0.9rem;
+        }
+
+        .lightbox-stage {
+            padding: 0.75rem 0.5rem;
+            gap: 0.45rem;
+        }
+
+        .lightbox-nav {
+            width: 2rem;
+            height: 2rem;
+        }
+
+        .lightbox-img {
+            max-block-size: 66svh;
+            border-radius: 0.9rem;
+        }
+    }
+</style>

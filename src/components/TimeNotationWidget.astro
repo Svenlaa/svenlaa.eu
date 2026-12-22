@@ -1,0 +1,124 @@
+---
+/**
+ * Inline live A/O Time Notation paragraphs for /blog/time-notation/.
+ * Powered by the Temporal API (with conditional temporal-polyfill fallback).
+ */
+---
+
+<div class="ao-inline">
+    <noscript>
+        <p class="ao-noscript">
+            This post includes dynamic parts that require JavaScript. JavaScript seems to be disabled in your browser.
+        </p>
+    </noscript>
+
+    <p>
+        The time is currently <strong id="time-local" class="ao-num">--:--</strong>, which can also be written as
+        <strong id="time-local-ao" class="ao-num">A---</strong>.
+    </p>
+    <p>
+        Let's assume you've been awake since
+        <input type="time" value="07:00" name="waketime" id="input_waketime" aria-label="Wake time" class="ao-time-input" />
+    </p>
+    <p>
+        That means you've been awake for <strong><span id="awake-minutes" class="ao-num">---</span> minutes</strong>.
+    </p>
+</div>
+
+<script>
+    async function initAOWidget() {
+        const localEl = document.getElementById('time-local');
+        const aoEl = document.getElementById('time-local-ao');
+        const minutesEl = document.getElementById('awake-minutes');
+        const wakeInput = document.getElementById('input_waketime') as HTMLInputElement | null;
+        if (!localEl || !aoEl || !minutesEl) return;
+
+        if (typeof (globalThis as any).Temporal === 'undefined') {
+            const mod = await import('temporal-polyfill');
+            (globalThis as any).Temporal = mod.Temporal;
+        }
+
+        const T = (globalThis as any).Temporal;
+        const timeFormatter = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
+
+        function minutesSince(nowTime: any, epochTime: any): number {
+            const nowMin = nowTime.hour * 60 + nowTime.minute;
+            const epochMin = epochTime.hour * 60 + epochTime.minute;
+            const diff = nowMin - epochMin;
+            return diff < 0 ? diff + 1440 : diff;
+        }
+
+        function formatAO(mins: number): string {
+            return (mins >= 1000 ? 'O' : 'A') + String(mins % 1000).padStart(3, '0');
+        }
+
+        function render() {
+            const nowZdt = T.Now.zonedDateTimeISO();
+            const nowPlain = nowZdt.toPlainTime();
+            const defaultEpoch = T.PlainTime.from('07:00');
+            const defaultMins = minutesSince(nowPlain, defaultEpoch);
+
+            localEl!.textContent = timeFormatter.format(new Date(nowZdt.epochMilliseconds));
+            aoEl!.textContent = formatAO(defaultMins);
+
+            const wakeVal = wakeInput?.value || '07:00';
+            let wakeEpoch = defaultEpoch;
+            try {
+                wakeEpoch = T.PlainTime.from(wakeVal);
+            } catch {
+                wakeEpoch = defaultEpoch;
+            }
+
+            minutesEl!.textContent = String(minutesSince(nowPlain, wakeEpoch));
+        }
+
+        let timer: number | undefined;
+        const start = () => {
+            render();
+            if (timer === undefined) timer = window.setInterval(render, 1000);
+        };
+        const stop = () => {
+            if (timer !== undefined) {
+                window.clearInterval(timer);
+                timer = undefined;
+            }
+        };
+
+        start();
+        wakeInput?.addEventListener('input', render);
+        window.addEventListener('pagehide', stop);
+        window.addEventListener('pageshow', start);
+    }
+
+    initAOWidget();
+</script>
+
+<style>
+    .ao-inline p {
+        margin-block: 0;
+    }
+
+    .ao-inline p + p {
+        margin-block-start: 1.25em;
+    }
+
+    .ao-noscript {
+        color: var(--color-red);
+    }
+
+    .ao-num {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ao-time-input {
+        font-family: var(--font-mono);
+        font-size: 0.92em;
+        padding: 0.15rem 0.45rem;
+        margin-inline-start: 0.25rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface-paper);
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+    }
+</style>

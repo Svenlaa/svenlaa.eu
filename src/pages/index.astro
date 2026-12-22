@@ -1,0 +1,489 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RollerText from '../components/RollerText.astro';
+import TealPlays from '../components/TealPlays.astro';
+import { SITE, SOCIALS } from '../data/site';
+import { fetchAtprotoProfile } from '../lib/atproto';
+import puzzleLogo from '../assets/puzzle-alarm/logo.png';
+import puzzleHome from '../assets/puzzle-alarm/home.png';
+import puzzleSuguru from '../assets/puzzle-alarm/suguru.png';
+
+const profile = await fetchAtprotoProfile();
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const recentPosts = allPosts.slice(0, SITE.home.recentPostsCount);
+
+const formatDate = (date: Date) =>
+    new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+
+const accentVarMap: Record<string, string> = {
+    blue: 'var(--color-blue)',
+    teal: 'var(--color-teal)',
+    green: 'var(--color-green)',
+    peach: 'var(--color-peach)',
+    mauve: 'var(--color-mauve)',
+    sapphire: 'var(--color-sapphire)',
+    red: 'var(--color-red)',
+    subtext: 'var(--text-secondary)',
+};
+---
+
+<BaseLayout title={SITE.name} description={SITE.bio}>
+    <div class="shell home-stack">
+        <!-- Hero -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-identity">
+                {
+                    profile.avatarUrl && (
+                        <a
+                            href={SITE.atproto.profileUrl}
+                            class="hero-avatar-link"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`@${SITE.atproto.handle} on Bluesky`}
+                        >
+                            <img
+                                src={profile.avatarUrl}
+                                alt={SITE.author}
+                                width="56"
+                                height="56"
+                                class="hero-avatar"
+                                fetchpriority="high"
+                            />
+                        </a>
+                    )
+                }
+                <h1 id="hero-title" class="hero-title">{SITE.author}</h1>
+            </div>
+            <p class="hero-lead">
+                Hello, I'm <RollerText options={[...SITE.roles]} suffix="." /> {SITE.bio} 🇳🇱
+            </p>
+            <TealPlays />
+        </section>
+
+        <!-- Recent Writing -->
+        <section class="home-section" aria-labelledby="writing-heading">
+            <div class="section-head">
+                <h2 id="writing-heading" class="section-title">Writing</h2>
+                <a href="/blog/" class="section-link">All {allPosts.length} posts →</a>
+            </div>
+
+            <ol class="post-feed">
+                {
+                    recentPosts.map((post) => (
+                        <li class="post-feed-item">
+                            <a href={`/blog/${post.id}/`} class="post-feed-link">
+                                <span class="post-feed-title vt-inline" style={`view-transition-name: post-title-${post.id}`}>
+                                    {post.data.title}
+                                </span>
+                                <time class="post-feed-date" datetime={post.data.pubDate.toISOString()}>
+                                    {formatDate(post.data.pubDate)}
+                                </time>
+                            </a>
+                        </li>
+                    ))
+                }
+            </ol>
+        </section>
+
+        <!-- Android Apps: Puzzle Alarm -->
+        <section class="home-section app-feature" aria-labelledby="apps-heading">
+            <div class="app-feature-copy">
+                <a href="/apps/puzzle-alarm/" class="app-feature-head">
+                    <Image
+                        src={puzzleLogo}
+                        alt=""
+                        widths={[80, 160]}
+                        sizes="40px"
+                        class="app-feature-icon"
+                        style="view-transition-name: vt-puzzle-alarm-icon"
+                    />
+                    <h2 id="apps-heading" class="section-title">
+                        <span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span>
+                    </h2>
+                </a>
+                <p class="app-feature-lead">
+                    A minimal alarm clock that only turns off once you solve a fresh <strong>Suguru</strong> or
+                    <strong>6x6 Mini Sudoku</strong>. No snooze button, no ads, 100% offline.
+                </p>
+                <a href="/apps/puzzle-alarm/" class="inline-cta">More about Puzzle Alarm →</a>
+            </div>
+
+            <a href="/apps/puzzle-alarm/" class="app-feature-screens" aria-label="View Puzzle Alarm screenshots">
+                <figure class="phone-frame phone-frame--left">
+                    <Image src={puzzleHome} alt="" widths={[200, 380]} sizes="(max-width: 640px) 44vw, 150px" loading="lazy" />
+                </figure>
+                <figure class="phone-frame phone-frame--right">
+                    <Image src={puzzleSuguru} alt="" widths={[200, 380]} sizes="(max-width: 640px) 44vw, 150px" loading="lazy" />
+                </figure>
+            </a>
+        </section>
+
+        <!-- Socials -->
+        <section class="home-section" aria-labelledby="socials-heading">
+            <div class="section-head">
+                <h2 id="socials-heading" class="section-title">Elsewhere</h2>
+            </div>
+
+            <ul class="social-list">
+                {
+                    SOCIALS.map((social) => {
+                        const isExternal = social.href.startsWith('http');
+                        return (
+                            <li>
+                                <a
+                                    href={social.href}
+                                    class="social-row"
+                                    style={`--social-accent: ${accentVarMap[social.accent] ?? 'var(--accent)'}`}
+                                    target={isExternal ? '_blank' : undefined}
+                                    rel={
+                                        isExternal
+                                            ? [social.rel, 'noopener', 'noreferrer'].filter(Boolean).join(' ')
+                                            : social.rel
+                                    }
+                                >
+                                    <span class="social-label">{social.label}</span>
+                                    <span class="social-handle">{social.handle}</span>
+                                    <span class="social-arrow" aria-hidden="true">
+                                        {isExternal ? '↗' : '→'}
+                                    </span>
+                                </a>
+                            </li>
+                        );
+                    })
+                }
+            </ul>
+        </section>
+    </div>
+</BaseLayout>
+
+<style>
+    .home-stack {
+        display: grid;
+        gap: clamp(2.5rem, 5vw, 3.5rem);
+    }
+
+    /* Hero */
+    .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    .hero-identity {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-width: 0;
+    }
+
+    .hero-avatar-link {
+        flex-shrink: 0;
+        border-radius: 999px;
+        line-height: 0;
+    }
+
+    .hero-avatar {
+        width: 3.35rem;
+        height: 3.35rem;
+        border-radius: 999px;
+        object-fit: cover;
+        border: 1.5px solid var(--border-strong);
+        transition: border-color 0.16s ease;
+    }
+
+    .hero-avatar-link:hover .hero-avatar {
+        border-color: var(--accent);
+    }
+
+    .hero-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.38rem, 5vw, 2.3rem);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        min-width: 0;
+    }
+
+    .hero-lead {
+        margin: 0;
+        font-size: clamp(0.98rem, 0.94rem + 0.3vw, 1.06rem);
+        line-height: 1.7;
+        color: var(--text-secondary);
+        max-inline-size: 46rem;
+    }
+
+    @media (width < 480px) {
+        .hero {
+            gap: 1rem;
+        }
+
+        .hero-identity {
+            gap: 0.7rem;
+        }
+
+        .hero-avatar {
+            width: 2.75rem;
+            height: 2.75rem;
+        }
+    }
+
+    /* Sections */
+    .home-section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    /* Writing list */
+    .post-feed {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+    }
+
+    .post-feed-item {
+        border-bottom: 1px solid var(--border-subtle);
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    .post-feed-link {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.2rem 1.25rem;
+        padding-block: 0.72rem;
+        text-decoration: none;
+        color: inherit;
+        transition: color 0.14s ease;
+
+        &:hover .post-feed-title {
+            color: var(--accent);
+        }
+    }
+
+    @media (width < 520px) {
+        .post-feed-link {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.18rem;
+        }
+    }
+
+    .post-feed-title {
+        font-family: var(--font-heading);
+        font-size: 0.98rem;
+        font-weight: 560;
+        line-height: 1.35;
+        letter-spacing: -0.015em;
+        transition: color 0.14s ease;
+    }
+
+    .post-feed-date {
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+    }
+
+    /* Puzzle Alarm subtle feature */
+    .app-feature {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 1.75rem;
+        align-items: center;
+        padding-block: 1.75rem;
+        border-block: 1px solid var(--border-subtle);
+    }
+
+    @media (width < 640px) {
+        .app-feature {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.35rem;
+        }
+
+        .app-feature-screens {
+            max-inline-size: 21rem;
+        }
+    }
+
+    .app-feature-copy {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .app-feature-head {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        justify-self: start;
+        color: inherit;
+        text-decoration: none;
+
+        &:hover .section-title {
+            color: var(--accent);
+        }
+    }
+
+    .app-feature-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 22.5%;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .app-feature-lead {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.96rem;
+        line-height: 1.65;
+
+        & strong {
+            color: var(--text-primary);
+            font-weight: 560;
+        }
+    }
+
+    .inline-cta {
+        justify-self: start;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--accent);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .app-feature-screens {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.6rem 0.75rem;
+        text-decoration: none;
+        min-width: 0;
+    }
+
+    .phone-frame {
+        margin: 0;
+        width: 54%;
+        border-radius: 1.15rem;
+        overflow: hidden;
+        border: 2px solid var(--border-strong);
+        background: var(--surface-crust);
+        box-shadow: var(--shadow-md);
+        transition: border-color 0.16s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+        & img {
+            width: 100%;
+            display: block;
+        }
+    }
+
+    .phone-frame--left {
+        position: relative;
+        z-index: 1;
+        transform: translateX(0.5rem) rotate(-3.5deg);
+    }
+
+    .phone-frame--right {
+        position: relative;
+        z-index: 2;
+        transform: translateX(-0.5rem) translateY(0.25rem) rotate(3.5deg);
+    }
+
+    .app-feature-screens:hover .phone-frame {
+        border-color: var(--accent);
+    }
+
+    .app-feature-screens:hover .phone-frame--left {
+        transform: translateX(0.15rem) rotate(-5deg);
+    }
+
+    .app-feature-screens:hover .phone-frame--right {
+        transform: translateX(-0.15rem) translateY(0.05rem) rotate(5deg);
+    }
+
+    @media (width < 640px) {
+        .app-feature-screens {
+            justify-content: flex-start;
+            max-inline-size: 18rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .phone-frame {
+            transition: none;
+        }
+
+        .app-feature-screens:hover .phone-frame--left {
+            transform: translateX(0.5rem) rotate(-3.5deg);
+        }
+
+        .app-feature-screens:hover .phone-frame--right {
+            transform: translateX(-0.5rem) translateY(0.25rem) rotate(3.5deg);
+        }
+    }
+
+    /* Minimal Socials */
+    .social-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+        gap: 0.2rem 2rem;
+    }
+
+    .social-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        padding-block: 0.52rem;
+        border-bottom: 1px solid var(--border-subtle);
+        text-decoration: none;
+        color: inherit;
+
+        &:hover .social-label,
+        &:hover .social-arrow {
+            color: var(--social-accent);
+        }
+    }
+
+    .social-label {
+        font-weight: 540;
+        font-size: 0.94rem;
+        flex-shrink: 0;
+        transition: color 0.14s ease;
+    }
+
+    .social-handle {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-inline-start: auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .social-arrow {
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        transition: color 0.14s ease;
+    }
+</style>

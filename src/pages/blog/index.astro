@@ -1,0 +1,626 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPostExcerpt } from '../../lib/excerpt';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+
+const groupedByYear = posts.reduce<Record<string, typeof posts>>((acc, post) => {
+    const year = String(post.data.pubDate.getUTCFullYear());
+    (acc[year] ??= []).push(post);
+    return acc;
+}, {});
+
+const years = Object.keys(groupedByYear).sort((a, b) => Number(b) - Number(a));
+const initialDigits = (years[0] ?? '2026').padStart(4, '0').split('');
+const digitRange = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+const formatShortDate = (date: Date) =>
+    new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short' }).format(date);
+---
+
+<BaseLayout
+    title="Blog"
+    description="Thoughts, tech notes, interactive posts, and life updates by Sven Lammertink."
+>
+    <div class="shell blog-index">
+        <header class="blog-header">
+            <h1 class="blog-title"><span class="vt-inline" style="view-transition-name: vt-blog">Blog</span></h1>
+            <p class="blog-lead">Welcome to my blog / library. It grows every so often.</p>
+        </header>
+
+        <!-- Filter & Live Search (powered by CSS Custom Highlight API) -->
+        <section class="blog-controls" aria-label="Search and filter posts">
+            <div class="search-wrap">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="search-icon"
+                >
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input
+                    type="search"
+                    id="blog-search"
+                    class="search-input"
+                    placeholder="Filter posts..."
+                    autocomplete="off"
+                    aria-label="Filter blog posts"
+                />
+                <output id="blog-count" class="search-count" for="blog-search">{posts.length} posts</output>
+            </div>
+
+            <div class="tag-bar" role="group" aria-label="Filter by topic">
+                <button type="button" class="tag-chip is-active" data-tag="all" aria-pressed="true">
+                    All
+                </button>
+                {
+                    allTags.map((tag) => (
+                        <button type="button" class="tag-chip" data-tag={tag} aria-pressed="false">
+                            #{tag}
+                        </button>
+                    ))
+                }
+            </div>
+        </section>
+
+        <!-- Archive: inline year labels + sticky rolling-digit odometer when scrolling -->
+        <div id="blog-archive" class="archive-shell">
+            <div class="year-sticky-layer" aria-hidden="true">
+                <div class="year-odometer" id="year-odometer" data-stuck="false">
+                    {
+                        initialDigits.map((digit, i) => (
+                            <span class="digit-slot" data-digit-col={i} style={`--digit: ${digit}`}>
+                                <span class="digit-strip">
+                                    {digitRange.map((n) => (
+                                        <span class="digit-char">{n}</span>
+                                    ))}
+                                </span>
+                            </span>
+                        ))
+                    }
+                </div>
+            </div>
+
+            <div class="archive-years">
+                {
+                    years.map((year) => (
+                        <section class="year-group" data-year-group={year}>
+                            <h2 class="year-heading" data-year-heading={year}>{year}</h2>
+                            <ol class="archive-list">
+                                {groupedByYear[year].map((post) => {
+                                    const searchableBody = getPostExcerpt(post.body, post.data.description, 400);
+                                    return (
+                                        <li
+                                            class="archive-item"
+                                            data-post-item
+                                            data-tags={post.data.tags.join(',')}
+                                            data-searchable={`${post.data.title} ${searchableBody} ${post.data.tags.join(' ')}`.toLowerCase()}
+                                        >
+                                            <a href={`/blog/${post.id}/`} class="archive-link">
+                                                <span class="archive-post-title" data-highlight-target>
+                                                    <span class="vt-inline" style={`view-transition-name: post-title-${post.id}`}>
+                                                        {post.data.title}
+                                                    </span>
+                                                </span>
+                                                <time class="archive-date" datetime={post.data.pubDate.toISOString()}>
+                                                    {formatShortDate(post.data.pubDate)}
+                                                </time>
+                                            </a>
+                                        </li>
+                                    );
+                                })}
+                            </ol>
+                        </section>
+                    ))
+                }
+            </div>
+        </div>
+
+        <p id="blog-empty" class="blog-empty" hidden>No posts match that filter yet.</p>
+    </div>
+</BaseLayout>
+
+<script>
+    const searchInput = document.getElementById('blog-search') as HTMLInputElement | null;
+    const countOutput = document.getElementById('blog-count');
+    const archiveRoot = document.getElementById('blog-archive');
+    const emptyMsg = document.getElementById('blog-empty');
+    const odometer = document.getElementById('year-odometer');
+    const digitCols = Array.from(document.querySelectorAll<HTMLElement>('[data-digit-col]'));
+    const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag]'));
+
+    if (searchInput && archiveRoot) {
+        const items = Array.from(archiveRoot.querySelectorAll<HTMLLIElement>('[data-post-item]'));
+        const yearGroups = Array.from(archiveRoot.querySelectorAll<HTMLElement>('[data-year-group]'));
+        const highlightTargets = Array.from(archiveRoot.querySelectorAll<HTMLElement>('[data-highlight-target]'));
+
+        // Cache original text for fallback mode
+        const originalTexts = new Map<HTMLElement, string>();
+        highlightTargets.forEach((el) => originalTexts.set(el, el.textContent ?? ''));
+
+        let activeTag = 'all';
+        let currentYear = '';
+
+        function setOdometerYear(year: string, instant = false) {
+            if (!odometer || (year === currentYear && !instant)) return;
+            currentYear = year;
+            if (instant) odometer.classList.add('no-anim');
+            const chars = year.padStart(4, '0').split('');
+            digitCols.forEach((col, i) => {
+                col.style.setProperty('--digit', chars[i] ?? '0');
+            });
+            if (instant) {
+                void odometer.offsetHeight;
+                odometer.classList.remove('no-anim');
+            }
+        }
+
+        function syncStickyOdometer() {
+            const visibleHeadings = yearGroups
+                .filter((g) => !g.hidden)
+                .map((g) => g.querySelector<HTMLElement>('[data-year-heading]'))
+                .filter((h): h is HTMLElement => Boolean(h));
+
+            if (!odometer || window.innerWidth < 560 || visibleHeadings.length === 0) {
+                if (odometer) odometer.dataset.stuck = 'false';
+                for (const h of visibleHeadings) h.style.opacity = '';
+                return;
+            }
+
+            const stickyTop = odometer.getBoundingClientRect().top;
+            const firstTop = visibleHeadings[0].getBoundingClientRect().top;
+            const wasStuck = odometer.dataset.stuck === 'true';
+            const isStuck = firstTop <= stickyTop + 1;
+
+            if (!isStuck) {
+                odometer.dataset.stuck = 'false';
+                setOdometerYear(visibleHeadings[0].dataset.yearHeading ?? '', true);
+                for (const h of visibleHeadings) h.style.opacity = '';
+                return;
+            }
+
+            // Pick the active year as each inline year heading glides into the sticky slot
+            let activeYear = visibleHeadings[0].dataset.yearHeading ?? '';
+            const switchOffset = 14;
+            const fadeStart = 26;
+            const fadeEnd = 6;
+
+            for (const h of visibleHeadings) {
+                const dist = h.getBoundingClientRect().top - stickyTop;
+                if (dist <= switchOffset) {
+                    activeYear = h.dataset.yearHeading ?? activeYear;
+                }
+                if (dist <= fadeEnd) {
+                    h.style.opacity = '0';
+                } else if (dist < fadeStart) {
+                    const t = (dist - fadeEnd) / (fadeStart - fadeEnd);
+                    h.style.opacity = String(t);
+                } else {
+                    h.style.opacity = '';
+                }
+            }
+
+            // Snap on initial handoff from inline -> sticky, animate smoothly between years while stuck
+            setOdometerYear(activeYear, !wasStuck);
+            odometer.dataset.stuck = 'true';
+        }
+
+        let scrollRaf = 0;
+        const onScroll = () => {
+            if (scrollRaf) return;
+            scrollRaf = requestAnimationFrame(() => {
+                scrollRaf = 0;
+                syncStickyOdometer();
+            });
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        window.addEventListener('pageshow', () => requestAnimationFrame(syncStickyOdometer));
+        window.addEventListener('pagereveal', () => requestAnimationFrame(syncStickyOdometer));
+
+        function clearFallbackMarks() {
+            highlightTargets.forEach((el) => {
+                const orig = originalTexts.get(el);
+                if (orig !== undefined && el.querySelector('mark.search-fallback')) {
+                    el.textContent = orig;
+                }
+            });
+        }
+
+        function applyHighlights(query: string) {
+            const highlights = (CSS as any).highlights;
+            if (highlights) {
+                highlights.delete('search-results');
+                if (!query) return;
+
+                const ranges: Range[] = [];
+                const term = query.toLowerCase();
+
+                for (const el of highlightTargets) {
+                    if (el.closest('[data-post-item]')?.hasAttribute('hidden')) continue;
+                    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                    let node = walker.nextNode();
+                    while (node) {
+                        const text = (node.textContent ?? '').toLowerCase();
+                        let pos = text.indexOf(term);
+                        while (pos !== -1) {
+                            const range = new Range();
+                            range.setStart(node, pos);
+                            range.setEnd(node, pos + term.length);
+                            ranges.push(range);
+                            pos = text.indexOf(term, pos + term.length);
+                        }
+                        node = walker.nextNode();
+                    }
+                }
+
+                if (ranges.length > 0) {
+                    const hl = new (window as any).Highlight(...ranges);
+                    highlights.set('search-results', hl);
+                }
+                return;
+            }
+
+            // Fallback for browsers without CSS Custom Highlight API: wrap matches in <mark>
+            clearFallbackMarks();
+            if (!query) return;
+            const term = query.toLowerCase();
+            for (const el of highlightTargets) {
+                if (el.closest('[data-post-item]')?.hasAttribute('hidden')) continue;
+                const text = originalTexts.get(el) ?? '';
+                const lower = text.toLowerCase();
+                let pos = lower.indexOf(term);
+                if (pos === -1) continue;
+
+                const frag = document.createDocumentFragment();
+                let last = 0;
+                while (pos !== -1) {
+                    frag.append(text.slice(last, pos));
+                    const mark = document.createElement('mark');
+                    mark.className = 'search-fallback';
+                    mark.textContent = text.slice(pos, pos + term.length);
+                    frag.append(mark);
+                    last = pos + term.length;
+                    pos = lower.indexOf(term, last);
+                }
+                frag.append(text.slice(last));
+                el.replaceChildren(frag);
+            }
+        }
+
+        function update() {
+            const q = searchInput!.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            for (const item of items) {
+                const tags = (item.dataset.tags ?? '').split(',').filter(Boolean);
+                const hay = item.dataset.searchable ?? '';
+                const tagOk = activeTag === 'all' || tags.includes(activeTag);
+                const queryOk = !q || hay.includes(q);
+                const show = tagOk && queryOk;
+                item.hidden = !show;
+                if (show) visibleCount++;
+            }
+
+            for (const group of yearGroups) {
+                const hasVisible = group.querySelector('[data-post-item]:not([hidden])') !== null;
+                group.hidden = !hasVisible;
+            }
+
+            if (countOutput) {
+                countOutput.textContent = visibleCount === 1 ? '1 post' : `${visibleCount} posts`;
+            }
+            if (emptyMsg) {
+                emptyMsg.hidden = visibleCount > 0;
+            }
+
+            applyHighlights(q);
+            syncStickyOdometer();
+        }
+
+        searchInput.addEventListener('input', update);
+
+        tagButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activeTag = btn.dataset.tag ?? 'all';
+                tagButtons.forEach((b) => {
+                    const active = b === btn;
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', String(active));
+                });
+                update();
+            });
+        });
+
+        // Support deep-linked ?tag=foo
+        const urlTag = new URLSearchParams(window.location.search).get('tag');
+        if (urlTag) {
+            const matchBtn = tagButtons.find((b) => b.dataset.tag === urlTag);
+            matchBtn?.click();
+        } else {
+            syncStickyOdometer();
+        }
+    }
+</script>
+
+<style>
+    .blog-index {
+        display: grid;
+        gap: 2rem;
+    }
+
+    .blog-header {
+        display: grid;
+        gap: 0.6rem;
+    }
+
+    .blog-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.75rem, 3.8vw, 2.25rem);
+        font-weight: 680;
+        line-height: 1.18;
+        letter-spacing: -0.03em;
+    }
+
+    .blog-lead {
+        margin: 0;
+        font-size: 1.04rem;
+        color: var(--text-secondary);
+        max-inline-size: 38rem;
+    }
+
+    .blog-controls {
+        display: grid;
+        gap: 0.85rem;
+    }
+
+    .search-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.65rem 0.9rem;
+        border-radius: var(--radius-lg);
+        background: var(--surface-paper);
+        border: 1px solid var(--border-strong);
+        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+
+        &:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+    }
+
+    .search-icon {
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        font-size: 0.95rem;
+        outline: none;
+
+        &::placeholder {
+            color: var(--text-muted);
+        }
+    }
+
+    .search-count {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tag-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem 0.55rem;
+    }
+
+    .tag-chip {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        padding: 0.28rem 0.5rem;
+        border-radius: 0.25rem;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: background-color 0.14s ease, color 0.14s ease;
+
+        &:hover {
+            color: var(--text-primary);
+            background: var(--surface-mantle);
+        }
+
+        &.is-active,
+        &.is-active:hover {
+            color: var(--accent);
+            background: var(--accent-soft);
+            font-weight: 600;
+        }
+    }
+
+    .archive-shell {
+        position: relative;
+    }
+
+    .year-sticky-layer {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 4.25rem;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .year-odometer {
+        position: sticky;
+        top: 5.05rem;
+        display: inline-flex;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+        user-select: none;
+        opacity: 0;
+
+        &[data-stuck='true'] {
+            opacity: 1;
+        }
+    }
+
+    .digit-slot {
+        display: inline-block;
+        height: 1.5em;
+        overflow: clip;
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    }
+
+    .digit-strip {
+        display: flex;
+        flex-direction: column;
+        transform: translateY(calc(var(--digit, 0) * -1.5em));
+        transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .year-odometer.no-anim .digit-strip {
+        transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .digit-strip {
+            transition: none;
+        }
+    }
+
+    .digit-char {
+        display: block;
+        height: 1.5em;
+        line-height: 1.5em;
+    }
+
+    .archive-years {
+        display: grid;
+    }
+
+    .year-group {
+        display: grid;
+        grid-template-columns: 4.25rem minmax(0, 1fr);
+        gap: 0 1.75rem;
+        align-items: start;
+    }
+
+    .year-heading {
+        margin: 0.72rem 0 0;
+        padding: 0;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .archive-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+    }
+
+    .archive-item {
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .year-group:last-of-type .archive-item:last-child {
+        border-bottom: none;
+    }
+
+    .archive-link {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.2rem 1.25rem;
+        padding-block: 0.62rem;
+        text-decoration: none;
+        color: inherit;
+
+        &:hover .archive-post-title {
+            color: var(--accent);
+        }
+    }
+
+    .archive-post-title {
+        font-family: var(--font-heading);
+        font-size: 0.98rem;
+        font-weight: 560;
+        line-height: 1.35;
+        letter-spacing: -0.015em;
+        transition: color 0.14s ease;
+    }
+
+    .archive-date {
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+    }
+
+    @media (width < 560px) {
+        .year-sticky-layer {
+            display: none;
+        }
+
+        .year-group {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.25rem;
+        }
+
+        .year-group + .year-group {
+            margin-top: 1.25rem;
+        }
+
+        .year-heading {
+            margin: 0 0 0.2rem;
+        }
+
+        .archive-link {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.15rem;
+        }
+    }
+
+    .blog-empty {
+        text-align: center;
+        color: var(--text-muted);
+        padding: 2.5rem 1rem;
+        font-size: 0.96rem;
+    }
+</style>

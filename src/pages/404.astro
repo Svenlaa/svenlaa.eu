@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout title="Not found" description={`This page does not exist on ${SITE.domain}.`}>
+    <div class="shell--narrow not-found">
+        <h1 class="nf-title">Oops, it's not here.</h1>
+        <p class="nf-copy">
+            The page you're looking for moved, got retired with the old playground, or never existed. Try jumping
+            somewhere else:
+        </p>
+        <div class="nf-actions">
+            <a href="/" class="btn btn--primary">Back home</a>
+            <a href="/blog/" class="btn">Browse the blog</a>
+            <button type="button" class="btn btn--ghost" commandfor="quick-jump" command="show-modal">
+                Quick jump (⌘K)
+            </button>
+        </div>
+    </div>
+</BaseLayout>
+
+<style>
+    .not-found {
+        display: grid;
+        gap: 1rem;
+        padding-block: 3rem;
+    }
+
+    .nf-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.65rem, 3.6vw, 2.2rem);
+        font-weight: 680;
+    }
+
+    .nf-copy {
+        margin: 0;
+        color: var(--text-secondary);
+        max-inline-size: 36rem;
+    }
+
+    .nf-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 0.5rem;
+    }
+</style>

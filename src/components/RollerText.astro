@@ -1,0 +1,30 @@
+---
+interface Props {
+    options: string[];
+    suffix?: string;
+}
+
+const { options, suffix = '' } = Astro.props;
+const fallback = options[0] ?? '';
+---
+
+<span class="roller-wrap"><roller-text data-options={JSON.stringify(options)}>{fallback}</roller-text>{suffix}</span>
+
+<script>
+    class RollerText extends HTMLElement {
+        connectedCallback() {
+            let options: string[] = [];
+            try {
+                options = JSON.parse(this.dataset.options ?? '[]');
+            } catch {
+                return;
+            }
+            if (options.length <= 1) return;
+            this.textContent = options[Math.floor(Math.random() * options.length)];
+        }
+    }
+
+    if (!customElements.get('roller-text')) {
+        customElements.define('roller-text', RollerText);
+    }
+</script>

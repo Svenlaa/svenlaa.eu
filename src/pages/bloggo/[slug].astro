@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+    const posts = await getCollection('blog', ({ data }) => !data.draft);
+    return posts.map((post) => ({
+        params: { slug: post.data.legacySlug ?? post.id },
+        props: { target: `/blog/${post.id}/`, title: post.data.title },
+    }));
+}
+
+const { target, title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>{title} · Moved to /blog/</title>
+        <meta http-equiv="refresh" content={`0; url=${target}`} />
+        <link rel="canonical" href={`${SITE.url}${target}`} />
+        <meta name="robots" content="noindex" />
+    </head>
+    <body>
+        <p>This post has moved to <a href={target}>{target}</a>.</p>
+    </body>
+</html>

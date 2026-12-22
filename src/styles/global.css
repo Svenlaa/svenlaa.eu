@@ -1,0 +1,871 @@
+@layer reset, tokens, base, layout, components, overlays, animations, moods;
+
+/* ==========================================================================
+   1. Reset
+   ========================================================================== */
+@layer reset {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        scrollbar-gutter: stable;
+        interpolate-size: allow-keywords;
+    }
+
+    body {
+        margin: 0;
+        min-block-size: 100svh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    img,
+    picture,
+    svg,
+    video {
+        display: block;
+        max-inline-size: 100%;
+        height: auto;
+    }
+
+    input,
+    button,
+    textarea,
+    select {
+        font: inherit;
+        color: inherit;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        text-wrap: balance;
+        overflow-wrap: break-word;
+    }
+
+    p,
+    li {
+        text-wrap: pretty;
+    }
+}
+
+/* ==========================================================================
+   2. Design Tokens (Catppuccin Latte & Mocha via color-scheme + light-dark())
+   ========================================================================== */
+@layer tokens {
+    :root {
+        /* Raw Catppuccin Latte (light) */
+        --latte-rosewater: #dc8a78;
+        --latte-flamingo: #dd7878;
+        --latte-pink: #ea76cb;
+        --latte-mauve: #8839ef;
+        --latte-red: #d20f39;
+        --latte-maroon: #e64553;
+        --latte-peach: #fe640e;
+        --latte-yellow: #df8e1d;
+        --latte-green: #40a02b;
+        --latte-teal: #179299;
+        --latte-sky: #04a5e5;
+        --latte-sapphire: #209fb5;
+        --latte-blue: #1e66f5;
+        --latte-lavender: #7287fd;
+        --latte-text: #4c4f69;
+        --latte-subtext-1: #5c5f77;
+        --latte-subtext-0: #6c6f85;
+        --latte-overlay-2: #7c7f93;
+        --latte-overlay-1: #8c8fa1;
+        --latte-overlay-0: #9ca0b0;
+        --latte-surface-2: #acb0be;
+        --latte-surface-1: #bcc0cc;
+        --latte-surface-0: #ccd0da;
+        --latte-base: #eff1f5;
+        --latte-mantle: #e6e9ef;
+        --latte-crust: #dce0e8;
+        --latte-paper: #f7f8fb;
+
+        /* Raw Catppuccin Mocha (dark) */
+        --mocha-rosewater: #f5e0dc;
+        --mocha-flamingo: #f2cdcd;
+        --mocha-pink: #f5c2e7;
+        --mocha-mauve: #cba6f7;
+        --mocha-red: #f38ba8;
+        --mocha-maroon: #eba0ac;
+        --mocha-peach: #fab387;
+        --mocha-yellow: #f9e2af;
+        --mocha-green: #a6e3a1;
+        --mocha-teal: #94e2d5;
+        --mocha-sky: #89dceb;
+        --mocha-sapphire: #74c7ec;
+        --mocha-blue: #89b4fa;
+        --mocha-lavender: #b4befe;
+        --mocha-text: #cdd6f4;
+        --mocha-subtext-1: #bac2de;
+        --mocha-subtext-0: #a6adc8;
+        --mocha-overlay-2: #9399b2;
+        --mocha-overlay-1: #7f849c;
+        --mocha-overlay-0: #6c7086;
+        --mocha-surface-2: #585b70;
+        --mocha-surface-1: #45475a;
+        --mocha-surface-0: #313244;
+        --mocha-base: #1e1e2e;
+        --mocha-mantle: #181825;
+        --mocha-crust: #11111b;
+        --mocha-paper: #242437;
+
+        /* Follow user's OS color scheme automatically */
+        color-scheme: light dark;
+
+        /* Fallback tokens for browsers without light-dark() */
+        --surface-base: var(--latte-base);
+        --surface-mantle: var(--latte-mantle);
+        --surface-crust: var(--latte-crust);
+        --surface-paper: var(--latte-paper);
+        --surface-0: var(--latte-surface-0);
+        --surface-1: var(--latte-surface-1);
+        --text-primary: var(--latte-text);
+        --text-secondary: var(--latte-subtext-1);
+        --text-muted: var(--latte-subtext-0);
+        --border-subtle: color-mix(in oklch, var(--latte-surface-0) 75%, transparent);
+        --border-strong: var(--latte-surface-1);
+
+        --color-rosewater: var(--latte-rosewater);
+        --color-pink: var(--latte-pink);
+        --color-mauve: var(--latte-mauve);
+        --color-red: var(--latte-red);
+        --color-peach: var(--latte-peach);
+        --color-yellow: var(--latte-yellow);
+        --color-green: var(--latte-green);
+        --color-teal: var(--latte-teal);
+        --color-sapphire: var(--latte-sapphire);
+        --color-blue: var(--latte-blue);
+        --color-lavender: var(--latte-lavender);
+
+        @media (prefers-color-scheme: dark) {
+            --surface-base: var(--mocha-base);
+            --surface-mantle: var(--mocha-mantle);
+            --surface-crust: var(--mocha-crust);
+            --surface-paper: var(--mocha-paper);
+            --surface-0: var(--mocha-surface-0);
+            --surface-1: var(--mocha-surface-1);
+            --text-primary: var(--mocha-text);
+            --text-secondary: var(--mocha-subtext-1);
+            --text-muted: var(--mocha-subtext-0);
+            --border-subtle: color-mix(in oklch, var(--mocha-surface-0) 80%, transparent);
+            --border-strong: var(--mocha-surface-1);
+
+            --color-rosewater: var(--mocha-rosewater);
+            --color-pink: var(--mocha-pink);
+            --color-mauve: var(--mocha-mauve);
+            --color-red: var(--mocha-red);
+            --color-peach: var(--mocha-peach);
+            --color-yellow: var(--mocha-yellow);
+            --color-green: var(--mocha-green);
+            --color-teal: var(--mocha-teal);
+            --color-sapphire: var(--mocha-sapphire);
+            --color-blue: var(--mocha-blue);
+            --color-lavender: var(--mocha-lavender);
+        }
+
+        /* Modern light-dark() automatically tracks <meta name="color-scheme"> override */
+        @supports (color: light-dark(white, black)) {
+            --surface-base: light-dark(var(--latte-base), var(--mocha-base));
+            --surface-mantle: light-dark(var(--latte-mantle), var(--mocha-mantle));
+            --surface-crust: light-dark(var(--latte-crust), var(--mocha-crust));
+            --surface-paper: light-dark(var(--latte-paper), var(--mocha-paper));
+            --surface-0: light-dark(var(--latte-surface-0), var(--mocha-surface-0));
+            --surface-1: light-dark(var(--latte-surface-1), var(--mocha-surface-1));
+            --text-primary: light-dark(var(--latte-text), var(--mocha-text));
+            --text-secondary: light-dark(var(--latte-subtext-1), var(--mocha-subtext-1));
+            --text-muted: light-dark(var(--latte-subtext-0), var(--mocha-subtext-0));
+            --border-subtle: light-dark(
+                color-mix(in oklch, var(--latte-surface-0) 80%, transparent),
+                color-mix(in oklch, var(--mocha-surface-0) 85%, transparent)
+            );
+            --border-strong: light-dark(var(--latte-surface-1), var(--mocha-surface-1));
+
+            --color-rosewater: light-dark(var(--latte-rosewater), var(--mocha-rosewater));
+            --color-pink: light-dark(var(--latte-pink), var(--mocha-pink));
+            --color-mauve: light-dark(var(--latte-mauve), var(--mocha-mauve));
+            --color-red: light-dark(var(--latte-red), var(--mocha-red));
+            --color-peach: light-dark(var(--latte-peach), var(--mocha-peach));
+            --color-yellow: light-dark(var(--latte-yellow), var(--mocha-yellow));
+            --color-green: light-dark(var(--latte-green), var(--mocha-green));
+            --color-teal: light-dark(var(--latte-teal), var(--mocha-teal));
+            --color-sapphire: light-dark(var(--latte-sapphire), var(--mocha-sapphire));
+            --color-blue: light-dark(var(--latte-blue), var(--mocha-blue));
+            --color-lavender: light-dark(var(--latte-lavender), var(--mocha-lavender));
+        }
+
+        --accent: var(--color-mauve);
+        --accent-alt: var(--color-mauve);
+        --accent-soft: color-mix(in oklch, var(--accent) 12%, transparent);
+
+        --shadow-sm: 0 1px 2px color-mix(in oklch, var(--surface-crust) 45%, transparent);
+        --shadow-md: 0 10px 30px -12px color-mix(in oklch, var(--surface-crust) 70%, transparent);
+        --shadow-lg: 0 24px 56px -18px color-mix(in oklch, #0b0b12 45%, transparent);
+
+        /* Typography */
+        --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+        --font-heading: var(--font-mono);
+
+        /* Radii & Spacing */
+        --radius-sm: 0.45rem;
+        --radius-md: 0.75rem;
+        --radius-lg: 1.1rem;
+        --radius-xl: 1.35rem;
+        --container-max: 750px;
+        --prose-max: 750px;
+
+        /* Native UI tinting */
+        accent-color: var(--accent);
+        scrollbar-color: var(--surface-1) transparent;
+    }
+}
+
+/* ==========================================================================
+   3. Base Typography & Native UI Pseudo-elements
+   ========================================================================== */
+@layer base {
+    html {
+        background-color: var(--surface-base);
+        color: var(--text-primary);
+    }
+
+    body {
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--text-primary);
+        background-color: var(--surface-base);
+        font-optical-sizing: auto;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-heading);
+        letter-spacing: -0.025em;
+    }
+
+    ::selection {
+        background: color-mix(in oklch, var(--accent) 28%, transparent);
+        color: var(--text-primary);
+    }
+
+    ::highlight(search-results) {
+        background-color: light-dark(#f9e2af, #5a4a1e);
+        color: light-dark(#1e1e2e, #f9e2af);
+        text-decoration: underline;
+        text-decoration-color: var(--color-yellow);
+        text-underline-offset: 2px;
+    }
+
+    mark.search-fallback {
+        background-color: light-dark(#f9e2af, #5a4a1e);
+        color: light-dark(#1e1e2e, #f9e2af);
+        border-radius: 0.2em;
+        padding-inline: 0.1em;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 3px;
+    }
+
+    a {
+        color: var(--accent-alt);
+        text-decoration-color: color-mix(in oklch, currentColor 38%, transparent);
+        text-underline-offset: 0.22em;
+        text-decoration-thickness: 1.5px;
+        transition: color 0.15s ease, text-decoration-color 0.15s ease;
+
+        &:hover {
+            text-decoration-color: currentColor;
+        }
+    }
+
+    code {
+        font-family: var(--font-mono);
+        font-size: 0.88em;
+        padding: 0.12em 0.35em;
+        border-radius: 0.35rem;
+        background: var(--surface-mantle);
+        border: 1px solid var(--border-subtle);
+    }
+
+    pre {
+        font-family: var(--font-mono);
+        font-size: 0.88rem;
+        padding: 1rem 1.2rem;
+        border-radius: var(--radius-md);
+        overflow-x: auto;
+        border: 1px solid var(--border-subtle);
+
+        & code {
+            padding: 0;
+            background: none;
+            border: none;
+        }
+    }
+
+    hr {
+        border: none;
+        border-top: 1px solid var(--border-subtle);
+        margin: 2.25rem 0;
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .skip-link {
+        position: fixed;
+        inset-block-start: -100%;
+        inset-inline-start: 1rem;
+        z-index: 1000;
+        padding: 0.6rem 1rem;
+        border-radius: var(--radius-md);
+        background: var(--text-primary);
+        color: var(--surface-base);
+        font-weight: 600;
+        text-decoration: none;
+
+        &:focus {
+            inset-block-start: 1rem;
+        }
+    }
+}
+
+/* ==========================================================================
+   4. Shared Layout Primitives
+   ========================================================================== */
+@layer layout {
+    .shell {
+        width: min(100% - 2rem, var(--container-max));
+        margin-inline: auto;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shell--narrow {
+        width: min(100% - 2rem, var(--prose-max));
+        margin-inline: auto;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (width < 480px) {
+        .shell,
+        .shell--narrow {
+            width: min(100% - 1.5rem, var(--container-max));
+        }
+    }
+
+    main#main-content {
+        flex: 1 0 auto;
+        padding-block: clamp(1.75rem, 4vw, 3.25rem) clamp(3.5rem, 6vw, 5.5rem);
+    }
+
+    .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .section-title {
+        font-family: var(--font-heading);
+        font-size: clamp(1.15rem, 2vw, 1.35rem);
+        font-weight: 650;
+        line-height: 1.25;
+        margin: 0;
+        letter-spacing: -0.025em;
+    }
+
+    .section-link {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+}
+
+/* ==========================================================================
+   5. Reusable Components (Buttons, Badges, Prose, Animated Details)
+   ========================================================================== */
+@layer components {
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.55rem 0.95rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background: var(--surface-paper);
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        font-weight: 550;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+            background-color 0.16s ease,
+            border-color 0.16s ease,
+            transform 0.12s ease,
+            color 0.16s ease;
+
+        &:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--text-primary);
+        }
+
+        &:active {
+            transform: translateY(1px);
+        }
+    }
+
+    .btn--primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: light-dark(#ffffff, #11111b);
+
+        &:hover {
+            background: color-mix(in oklch, var(--accent) 88%, var(--text-primary));
+            border-color: color-mix(in oklch, var(--accent) 88%, var(--text-primary));
+            color: light-dark(#ffffff, #11111b);
+        }
+    }
+
+    .btn--ghost {
+        background: transparent;
+        border-color: transparent;
+
+        &:hover {
+            background: var(--surface-mantle);
+            border-color: var(--border-subtle);
+        }
+    }
+
+    .btn[data-copied='true'] {
+        border-color: var(--color-green);
+        color: var(--color-green);
+        background: color-mix(in oklch, var(--color-green) 12%, transparent);
+    }
+
+    .btn--primary[data-copied='true'] {
+        background: var(--color-green);
+        border-color: var(--color-green);
+        color: light-dark(#ffffff, #11111b);
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        line-height: 1.4;
+        color: var(--text-muted);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+
+    .pill--accent {
+        color: var(--accent);
+    }
+
+    /* Editorial article prose */
+    .prose {
+        font-size: clamp(0.98rem, 0.94rem + 0.25vw, 1.05rem);
+        line-height: 1.76;
+        color: var(--text-primary);
+        overflow-wrap: break-word;
+        min-width: 0;
+
+        & > * + * {
+            margin-block-start: 1.25em;
+        }
+
+        & h2 {
+            font-family: var(--font-heading);
+            font-size: clamp(1.2rem, 2vw, 1.45rem);
+            font-weight: 650;
+            letter-spacing: -0.025em;
+            margin-block-start: 2.2em;
+            margin-block-end: 0.55em;
+            line-height: 1.25;
+        }
+
+        & h3 {
+            font-family: var(--font-heading);
+            font-size: 1.05rem;
+            font-weight: 650;
+            margin-block-start: 1.75em;
+            margin-block-end: 0.45em;
+        }
+
+        & ul,
+        & ol {
+            padding-inline-start: 1.35rem;
+        }
+
+        & li + li {
+            margin-block-start: 0.45rem;
+        }
+
+        & ul:has(input[type='checkbox']) {
+            list-style: none;
+            padding-inline-start: 0.25rem;
+
+            & li {
+                display: flex;
+                align-items: baseline;
+                gap: 0.6rem;
+            }
+
+            & input[type='checkbox'] {
+                flex-shrink: 0;
+                transform: translateY(0.1em);
+            }
+        }
+
+        & blockquote {
+            margin-inline: 0;
+            padding: 0.25rem 0 0.25rem 1.15rem;
+            border-inline-start: 3px solid var(--accent);
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        & .post-figure {
+            margin: 1.75rem 0;
+
+            & img {
+                border-radius: var(--radius-md);
+                border: 1px solid var(--border-subtle);
+            }
+        }
+
+        & .mistral-word {
+            color: var(--color-peach);
+            font-weight: 600;
+        }
+    }
+}
+
+/* ==========================================================================
+   6. Top-Layer Overlays (<dialog>, [popover], Anchor Positioning, @starting-style)
+   ========================================================================== */
+@layer overlays {
+    @supports not selector(:popover-open) {
+        [popover]:not(.\:popover-open) {
+            display: none;
+        }
+    }
+
+    dialog,
+    [popover] {
+        color: var(--text-primary);
+        background: var(--surface-paper);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        padding: 0;
+        opacity: 0;
+        transition-property: opacity, transform, display, overlay;
+        transition-duration: 0.22s;
+        transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+        transition-behavior: allow-discrete;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transform: translateY(6px) scale(0.97);
+        }
+    }
+
+    :is(dialog[open], [popover]:is(:popover-open, .\:popover-open)):where(:not([data-closing])) {
+        opacity: 1;
+
+        @starting-style {
+            opacity: 0;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            transform: translateY(0) scale(1);
+
+            @starting-style {
+                transform: translateY(6px) scale(0.97);
+            }
+        }
+
+        &::backdrop {
+            background-color: transparent;
+        }
+    }
+
+    dialog[open]:where(:not([data-closing]))::backdrop {
+        background-color: color-mix(in oklch, #0b0b14 48%, transparent);
+        backdrop-filter: blur(4px);
+
+        @starting-style {
+            background-color: transparent;
+            backdrop-filter: blur(0px);
+        }
+    }
+
+    dialog::backdrop {
+        background-color: transparent;
+        backdrop-filter: blur(0px);
+        transition-property: background-color, backdrop-filter, display, overlay;
+        transition-duration: 0.22s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
+    }
+
+    [popover]::backdrop {
+        background: transparent;
+        backdrop-filter: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        dialog,
+        [popover],
+        dialog::backdrop,
+        [popover]::backdrop {
+            transition-duration: 0.08s;
+        }
+    }
+
+    /* Anchored popovers — gated via @supports so non-supporting browsers stay centered */
+    @supports (position-area: block-end) {
+        [popover].anchored-popover {
+            inset: auto;
+            margin: 0.45rem 0 0 0;
+            position-area: block-end span-inline-start;
+            position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        }
+
+        [popover].anchored-popover--up {
+            inset: auto;
+            margin: 0 0 0.5rem 0;
+            position-area: block-start span-inline-end;
+            position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        }
+    }
+}
+
+/* ==========================================================================
+   7. Cross-Document View Transitions & Scroll-Driven Animations
+   ========================================================================== */
+@layer animations {
+    @view-transition {
+        navigation: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        @view-transition {
+            navigation: none;
+        }
+
+        ::view-transition-group(*),
+        ::view-transition-old(*),
+        ::view-transition-new(*) {
+            animation: none !important;
+        }
+    }
+
+    ::view-transition {
+        background-color: var(--surface-base);
+    }
+
+    ::view-transition-group(root) {
+        animation-duration: 0.22s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Keep old root solid underneath while new root fades in — prevents the 50% opacity dip / white flash */
+    ::view-transition-old(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+
+    ::view-transition-new(root) {
+        animation: 0.2s ease-out both vt-fade-in;
+        mix-blend-mode: normal;
+    }
+
+    @keyframes vt-fade-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    .vt-inline {
+        display: inline-block;
+        width: fit-content;
+    }
+
+    ::view-transition-group(vt-apps),
+    ::view-transition-group(vt-blog),
+    ::view-transition-group(vt-puzzle-alarm),
+    ::view-transition-group(vt-puzzle-alarm-icon) {
+        animation-duration: 0.34s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    ::view-transition-old(vt-apps),
+    ::view-transition-new(vt-apps),
+    ::view-transition-old(vt-blog),
+    ::view-transition-new(vt-blog),
+    ::view-transition-old(vt-puzzle-alarm),
+    ::view-transition-new(vt-puzzle-alarm),
+    ::view-transition-old(vt-puzzle-alarm-icon),
+    ::view-transition-new(vt-puzzle-alarm-icon) {
+        height: 100%;
+        width: 100%;
+    }
+
+    @keyframes vt-slide-out-left {
+        to {
+            opacity: 0;
+            transform: translateX(-18px);
+        }
+    }
+
+    @keyframes vt-slide-in-right {
+        from {
+            opacity: 0;
+            transform: translateX(18px);
+        }
+    }
+
+    @keyframes vt-slide-out-right {
+        to {
+            opacity: 0;
+            transform: translateX(18px);
+        }
+    }
+
+    @keyframes vt-slide-in-left {
+        from {
+            opacity: 0;
+            transform: translateX(-18px);
+        }
+    }
+
+    html:active-view-transition-type(forward)::view-transition-old(page-body) {
+        animation: 0.22s ease-in both vt-slide-out-left;
+    }
+    html:active-view-transition-type(forward)::view-transition-new(page-body) {
+        animation: 0.28s cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-in-right;
+    }
+
+    html:active-view-transition-type(backward)::view-transition-old(page-body) {
+        animation: 0.22s ease-in both vt-slide-out-right;
+    }
+    html:active-view-transition-type(backward)::view-transition-new(page-body) {
+        animation: 0.28s cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-in-left;
+    }
+
+    /* Scroll-driven reading progress bar */
+    .scroll-progress {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        block-size: 3px;
+        background: var(--accent);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+        z-index: 60;
+        pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: scroll()) {
+            @keyframes grow-scroll-progress {
+                from {
+                    transform: scaleX(0);
+                }
+                to {
+                    transform: scaleX(1);
+                }
+            }
+
+            .scroll-progress {
+                animation: grow-scroll-progress auto linear;
+                animation-timeline: scroll(root block);
+            }
+        }
+
+        /* Subtle scroll-entry reveal for cards & gallery items */
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+            @keyframes reveal-up {
+                from {
+                    opacity: 0.15;
+                    transform: translateY(14px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .scroll-reveal {
+                animation: reveal-up auto linear both;
+                animation-timeline: view();
+                animation-range: entry 0% entry 28%;
+            }
+        }
+    }
+}
+
+/* ==========================================================================
+   8. Per-Post Bespoke Moods (Warm Lights, Sony in Pink, Mistral)
+   ========================================================================== */
+@layer moods {
+    :root[data-mood='warm'] {
+        --surface-base: light-dark(oklch(98.2% 0.022 92), oklch(22.5% 0.022 65));
+        --surface-paper: light-dark(oklch(99.2% 0.015 92), oklch(25.5% 0.024 65));
+        --surface-mantle: light-dark(oklch(95.8% 0.026 90), oklch(19.5% 0.02 65));
+        --accent: light-dark(oklch(58% 0.16 65), oklch(82% 0.13 78));
+    }
+
+    :root[data-mood='pink'] {
+        --surface-base: light-dark(oklch(97.3% 0.014 345), var(--mocha-base));
+        --accent: var(--color-pink);
+    }
+
+    :root[data-mood='mistral'] {
+        --accent: var(--color-peach);
+    }
+}

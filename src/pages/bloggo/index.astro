@@ -1,0 +1,19 @@
+---
+import { SITE } from '../../data/site';
+
+const target = '/blog/';
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Moved to /blog/ · {SITE.name}</title>
+        <meta http-equiv="refresh" content={`0; url=${target}`} />
+        <link rel="canonical" href={`${SITE.url}${target}`} />
+        <meta name="robots" content="noindex" />
+    </head>
+    <body>
+        <p>The Bloggo has moved to <a href={target}>{target}</a>.</p>
+    </body>
+</html>

@@ -1,0 +1,326 @@
+---
+import { SITE } from '../data/site';
+import { fetchTealSnapshot, type TealSnapshot } from '../lib/teal';
+
+const initial: TealSnapshot = await fetchTealSnapshot(1);
+
+const activeTrack =
+    initial.nowPlaying ??
+    (initial.recentPlays[0]
+        ? {
+              isPlaying: false,
+              trackName: initial.recentPlays[0].trackName,
+              artists: initial.recentPlays[0].artists,
+              time: initial.recentPlays[0].playedTime,
+          }
+        : null);
+
+function formatArtistList(artists: string[]): string {
+    if (artists.length === 0) return '';
+    if (artists.length === 2 && artists[0].length + artists[1].length <= 32) {
+        return `${artists[0]} & ${artists[1]}`;
+    }
+    return artists[0];
+}
+---
+
+<p
+    class="teal-line"
+    data-teal-widget
+    data-pds={SITE.atproto.pdsUrl}
+    data-did={SITE.atproto.did}
+    data-play-collection={SITE.atproto.playCollection}
+    data-status-collection={SITE.atproto.statusCollection}
+    data-jetstream={SITE.atproto.jetstreamUrl}
+    data-poll-ms={SITE.atproto.pollIntervalMs}
+>
+    <span
+        class="teal-dot"
+        data-teal-dot
+        data-live={activeTrack?.isPlaying ? 'true' : 'false'}
+        aria-hidden="true"
+    ></span><span class="teal-text">
+        <span data-teal-state>{activeTrack?.isPlaying ? 'Listening to' : 'Last played'}</span>
+        <a
+            href={SITE.atproto.tealProfileUrl}
+            class="teal-track"
+            data-teal-hero-track
+            target="_blank"
+            rel="noopener noreferrer"
+        >{activeTrack ? activeTrack.trackName : 'nothing right now'}</a><span
+            class="teal-artist"
+            data-teal-hero-artist
+            title={activeTrack && activeTrack.artists.length > 1 ? activeTrack.artists.join(', ') : undefined}
+        >{activeTrack && activeTrack.artists.length > 0 ? ` by ${formatArtistList(activeTrack.artists)}` : ''}</span><time
+            class="teal-when"
+            datetime={activeTrack?.time ?? ''}
+            data-teal-when={activeTrack?.isPlaying ? '' : (activeTrack?.time ?? '')}
+        ></time>
+    </span>
+</p>
+
+<script>
+    function normalizeArtists(raw: unknown): string[] {
+        if (!Array.isArray(raw)) return [];
+        return raw
+            .map((a: any) => (typeof a === 'string' ? a : a?.artistName))
+            .filter((s: unknown): s is string => typeof s === 'string' && s.trim().length > 0);
+    }
+
+    function formatArtistList(artists: string[]): string {
+        if (artists.length === 0) return '';
+        if (artists.length === 2 && artists[0].length + artists[1].length <= 32) {
+            return `${artists[0]} & ${artists[1]}`;
+        }
+        return artists[0];
+    }
+
+    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto', style: 'short' });
+
+    function formatRelative(iso: string): string {
+        const ts = new Date(iso).getTime();
+        if (Number.isNaN(ts)) return '';
+        const diffSec = Math.round((ts - Date.now()) / 1000);
+        const abs = Math.abs(diffSec);
+        if (abs < 60) return 'just now';
+        if (abs < 3600) return rtf.format(Math.round(diffSec / 60), 'minute');
+        if (abs < 86400) return rtf.format(Math.round(diffSec / 3600), 'hour');
+        return rtf.format(Math.round(diffSec / 86400), 'day');
+    }
+
+    async function hydrateTealWidget(root: HTMLElement) {
+        const pds = root.dataset.pds!;
+        const did = root.dataset.did!;
+        const playCollection = root.dataset.playCollection!;
+        const statusCollection = root.dataset.statusCollection!;
+        const jetstream = root.dataset.jetstream!;
+        const pollMs = Math.max(10_000, Number(root.dataset.pollMs ?? 30_000));
+
+        const dotEl = root.querySelector<HTMLElement>('[data-teal-dot]');
+        const stateEl = root.querySelector<HTMLElement>('[data-teal-state]');
+        const trackEl = root.querySelector<HTMLElement>('[data-teal-hero-track]');
+        const artistEl = root.querySelector<HTMLElement>('[data-teal-hero-artist]');
+        const whenEl = root.querySelector<HTMLTimeElement>('[data-teal-when]');
+
+        const refreshRelativeTime = () => {
+            if (!whenEl) return;
+            const iso = whenEl.dataset.tealWhen;
+            whenEl.textContent = iso ? ` · ${formatRelative(iso)}` : '';
+        };
+
+        const renderTrack = (track: {
+            isPlaying: boolean;
+            trackName: string;
+            artists: string[];
+            time?: string;
+        }) => {
+            if (dotEl) dotEl.dataset.live = String(track.isPlaying);
+            if (stateEl) stateEl.textContent = track.isPlaying ? 'Listening to' : 'Last played';
+            if (trackEl) trackEl.textContent = track.trackName;
+            if (artistEl) {
+                artistEl.textContent = track.artists.length > 0 ? ` by ${formatArtistList(track.artists)}` : '';
+                if (track.artists.length > 1) {
+                    artistEl.title = track.artists.join(', ');
+                } else {
+                    artistEl.removeAttribute('title');
+                }
+            }
+            if (whenEl) {
+                if (track.isPlaying || !track.time) {
+                    whenEl.dataset.tealWhen = '';
+                    whenEl.dateTime = track.time ?? '';
+                    whenEl.textContent = '';
+                } else {
+                    whenEl.dataset.tealWhen = track.time;
+                    whenEl.dateTime = track.time;
+                    whenEl.textContent = ` · ${formatRelative(track.time)}`;
+                }
+            }
+        };
+
+        const fetchLatest = async () => {
+            try {
+                const playsUrl = `${pds}/xrpc/com.atproto.repo.listRecords?repo=${encodeURIComponent(did)}&collection=${encodeURIComponent(playCollection)}&limit=1`;
+                const statusUrl = `${pds}/xrpc/com.atproto.repo.listRecords?repo=${encodeURIComponent(did)}&collection=${encodeURIComponent(statusCollection)}&limit=1`;
+
+                const [playsRes, statusRes] = await Promise.all([fetch(playsUrl), fetch(statusUrl)]);
+
+                if (statusRes.ok) {
+                    const data = await statusRes.json();
+                    const status = data.records?.[0]?.value;
+                    const item = status?.item;
+                    const name = typeof item?.trackName === 'string' ? item.trackName.trim() : '';
+                    const expiry = typeof status?.expiry === 'string' ? status.expiry : undefined;
+                    if (name && (!expiry || new Date(expiry).getTime() > Date.now())) {
+                        renderTrack({
+                            isPlaying: true,
+                            trackName: name,
+                            artists: normalizeArtists(item?.artists ?? item?.artistNames),
+                            time: status?.time,
+                        });
+                        return;
+                    }
+                }
+
+                if (playsRes.ok) {
+                    const data = await playsRes.json();
+                    const rec = data.records?.[0]?.value;
+                    const name = typeof rec?.trackName === 'string' ? rec.trackName.trim() : '';
+                    if (name) {
+                        renderTrack({
+                            isPlaying: false,
+                            trackName: name,
+                            artists: normalizeArtists(rec?.artists ?? rec?.artistNames),
+                            time: String(rec?.playedTime ?? rec?.createdAt ?? ''),
+                        });
+                    }
+                }
+            } catch {
+                // Keep build-time fallback
+            }
+        };
+
+        let relTimer: number | undefined;
+        let pollTimer: number | undefined;
+        let ws: WebSocket | null = null;
+
+        const connectJetstream = () => {
+            if (ws) return;
+            try {
+                const wsUrl = `${jetstream}?wantedDids=${encodeURIComponent(did)}&wantedCollections=${encodeURIComponent(playCollection)}&wantedCollections=${encodeURIComponent(statusCollection)}`;
+                ws = new WebSocket(wsUrl);
+                ws.addEventListener('message', (evt) => {
+                    try {
+                        const msg = JSON.parse(String(evt.data));
+                        if (msg.kind !== 'commit' || !msg.commit?.record) return;
+                        const col = msg.commit.collection;
+                        const rec = msg.commit.record;
+
+                        if (col === statusCollection && rec.item?.trackName) {
+                            const expiry = typeof rec.expiry === 'string' ? rec.expiry : undefined;
+                            if (!expiry || new Date(expiry).getTime() > Date.now()) {
+                                renderTrack({
+                                    isPlaying: true,
+                                    trackName: String(rec.item.trackName),
+                                    artists: normalizeArtists(rec.item.artists ?? rec.item.artistNames),
+                                    time: rec.time,
+                                });
+                            }
+                        } else if (col === playCollection && rec.trackName) {
+                            renderTrack({
+                                isPlaying: false,
+                                trackName: String(rec.trackName),
+                                artists: normalizeArtists(rec.artists ?? rec.artistNames),
+                                time: String(rec.playedTime ?? new Date().toISOString()),
+                            });
+                        }
+                    } catch {
+                        // Ignore non-JSON frames
+                    }
+                });
+                ws.addEventListener('close', () => {
+                    ws = null;
+                });
+            } catch {
+                ws = null;
+            }
+        };
+
+        const startLive = () => {
+            refreshRelativeTime();
+            void fetchLatest();
+            if (relTimer === undefined) relTimer = window.setInterval(refreshRelativeTime, 30_000);
+            if (pollTimer === undefined) {
+                pollTimer = window.setInterval(() => {
+                    if (!document.hidden) void fetchLatest();
+                }, pollMs);
+            }
+            connectJetstream();
+        };
+
+        const stopLive = () => {
+            if (relTimer !== undefined) {
+                window.clearInterval(relTimer);
+                relTimer = undefined;
+            }
+            if (pollTimer !== undefined) {
+                window.clearInterval(pollTimer);
+                pollTimer = undefined;
+            }
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+        };
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                refreshRelativeTime();
+                void fetchLatest();
+            }
+        });
+
+        startLive();
+        window.addEventListener('pagehide', stopLive);
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) startLive();
+        });
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-teal-widget]').forEach((el) => hydrateTealWidget(el));
+</script>
+
+<style>
+    .teal-line {
+        margin: -0.35rem 0 0;
+        display: flex;
+        align-items: baseline;
+        gap: 0.45rem;
+        min-width: 0;
+        max-inline-size: 100%;
+        font-size: 0.85rem;
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+
+    .teal-dot {
+        width: 0.4rem;
+        height: 0.4rem;
+        border-radius: 999px;
+        background: var(--text-muted);
+        opacity: 0.45;
+        flex-shrink: 0;
+        transform: translateY(-0.08em);
+
+        &[data-live='true'] {
+            background: var(--color-teal);
+            opacity: 0.9;
+        }
+    }
+
+    .teal-text {
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+
+    .teal-track {
+        color: var(--text-secondary);
+        font-weight: 500;
+        text-decoration-color: color-mix(in oklch, var(--text-muted) 45%, transparent);
+
+        &:hover {
+            color: var(--color-teal);
+            text-decoration-color: var(--color-teal);
+        }
+    }
+
+    .teal-artist {
+        color: var(--text-muted);
+    }
+
+    .teal-when {
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        opacity: 0.8;
+    }
+</style>

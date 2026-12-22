@@ -1,0 +1,104 @@
+export interface SocialLink {
+    label: string;
+    handle: string;
+    href: string;
+    accent: 'blue' | 'teal' | 'green' | 'peach' | 'mauve' | 'sapphire' | 'red' | 'subtext';
+    rel?: string;
+}
+
+export interface NavItem {
+    label: string;
+    href: string;
+}
+
+export const SITE = {
+    name: 'Svenlaa',
+    domain: 'svenlaa.eu',
+    url: 'https://svenlaa.eu',
+    repoUrl: 'https://github.com/Svenlaa/svenlaa.eu',
+    author: 'Sven Lammertink',
+    timeZone: 'Europe/Amsterdam',
+    bio: 'I build websites and Android apps. I live in Overijssel, the Netherlands.',
+    roles: ['a web developer', 'a software engineer', 'a nerd', 'a code detective', 'a frog enthusiast'],
+    home: {
+        recentPostsCount: 6,
+    },
+    nav: [
+        { label: 'Home', href: '/' },
+        { label: 'Blog', href: '/blog/' },
+        { label: 'Apps', href: '/apps/' },
+    ] satisfies NavItem[],
+    atproto: {
+        did: 'did:plc:rks3gyeobrz5wwjonxgaijxw',
+        handle: 'svenlaa.eu',
+        bskyAppUrl: 'https://mu.social',
+        profileUrl: 'https://mu.social/profile/svenlaa.eu',
+        /**
+         * Direct ATProto PDS endpoint (CORS enabled).
+         * If you later add a Caddy reverse_proxy (e.g. /api/atproto/*),
+         * swap this URL to '/api/atproto' in one place.
+         */
+        pdsUrl: 'https://eurosky.social',
+        jetstreamUrl: 'wss://jetstream2.us-east.bsky.network/subscribe',
+        tealProfileUrl: 'https://teal.fm/profile/svenlaa.eu',
+        playCollection: 'fm.teal.feed.play',
+        statusCollection: 'fm.teal.actor.status',
+        pollIntervalMs: 30_000,
+    },
+} as const;
+
+export const SOCIALS: SocialLink[] = [
+    {
+        label: 'Bluesky',
+        handle: '@svenlaa.eu',
+        href: SITE.atproto.profileUrl,
+        accent: 'blue',
+        rel: 'me',
+    },
+    {
+        label: 'teal.fm',
+        handle: 'svenlaa.eu',
+        href: SITE.atproto.tealProfileUrl,
+        accent: 'teal',
+        rel: 'me',
+    },
+    {
+        label: 'GitHub',
+        handle: 'Svenlaa',
+        href: 'https://github.com/Svenlaa',
+        accent: 'subtext',
+        rel: 'me',
+    },
+    {
+        label: 'GitLab',
+        handle: 'Svenlaa',
+        href: 'https://gitlab.com/Svenlaa',
+        accent: 'peach',
+        rel: 'me',
+    },
+    {
+        label: 'Signal',
+        handle: 'svenlaa',
+        href: 'https://signal.me/#eu/QeOy4DCNpX_jmOxYPhOyaIJVPz7rcykYdx__Sz4Hub5QTQz4_7dIeKKwMg6mUcii',
+        accent: 'sapphire',
+    },
+    {
+        label: 'LinkedIn',
+        handle: 'in/svenlaa',
+        href: 'https://linkedin.com/in/svenlaa',
+        accent: 'blue',
+        rel: 'me',
+    },
+    {
+        label: 'Email',
+        handle: 'mail@svenlaa.com',
+        href: 'mailto:mail@svenlaa.com',
+        accent: 'green',
+    },
+    {
+        label: 'RSS',
+        handle: '/feed.xml',
+        href: '/feed.xml',
+        accent: 'red',
+    },
+];

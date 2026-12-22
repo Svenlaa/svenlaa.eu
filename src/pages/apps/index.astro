@@ -1,0 +1,236 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import puzzleLogo from '../../assets/puzzle-alarm/logo.png';
+import puzzleHome from '../../assets/puzzle-alarm/home.png';
+import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
+---
+
+<BaseLayout title="Apps" description="Android apps built by Sven Lammertink.">
+    <div class="shell apps-page">
+        <header class="apps-header">
+            <h1 class="apps-title"><span class="vt-inline" style="view-transition-name: vt-apps">Apps</span></h1>
+        </header>
+
+        <section class="apps-list" aria-label="Available apps">
+            <article class="app-row">
+                <div class="app-row-main">
+                    <a href="/apps/puzzle-alarm/" class="app-identity">
+                        <Image
+                            src={puzzleLogo}
+                            alt=""
+                            widths={[104, 208]}
+                            sizes="52px"
+                            class="app-icon"
+                            style="view-transition-name: vt-puzzle-alarm-icon"
+                        />
+                        <h2 class="app-name">
+                            <span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span>
+                        </h2>
+                    </a>
+
+                    <p class="app-desc">
+                        A minimal alarm clock that only turns off once you solve a fresh <strong>Suguru</strong> or
+                        <strong>6x6 Mini Sudoku</strong>. No snooze button, no ads, 100% offline.
+                    </p>
+
+                    <a href="/apps/puzzle-alarm/" class="app-link-primary">Details →</a>
+                </div>
+
+                <a href="/apps/puzzle-alarm/" class="app-screens" aria-label="View Puzzle Alarm screenshots">
+                    <figure class="app-screen app-screen--left">
+                        <Image
+                            src={puzzleHome}
+                            alt="Puzzle Alarm home screen"
+                            widths={[200, 380]}
+                            sizes="(max-width: 640px) 44vw, 150px"
+                        />
+                    </figure>
+                    <figure class="app-screen app-screen--right">
+                        <Image
+                            src={puzzleSuguru}
+                            alt="Puzzle Alarm Suguru screen"
+                            widths={[200, 380]}
+                            sizes="(max-width: 640px) 44vw, 150px"
+                        />
+                    </figure>
+                </a>
+            </article>
+        </section>
+    </div>
+</BaseLayout>
+
+<style>
+    .apps-page {
+        display: grid;
+        gap: 2.25rem;
+    }
+
+    .apps-header {
+        display: grid;
+        gap: 0.6rem;
+    }
+
+    .apps-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.75rem, 3.8vw, 2.25rem);
+        font-weight: 680;
+        line-height: 1.18;
+        letter-spacing: -0.03em;
+    }
+
+    .apps-list {
+        display: grid;
+    }
+
+    .app-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        gap: 1.75rem;
+        align-items: center;
+        padding-block: 1.75rem;
+        border-block: 1px solid var(--border-subtle);
+    }
+
+    @media (width < 640px) {
+        .app-row {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.35rem;
+        }
+
+        .app-screens {
+            max-inline-size: 16rem;
+        }
+    }
+
+    .app-row-main {
+        display: grid;
+        gap: 0.9rem;
+    }
+
+    .app-identity {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        text-decoration: none;
+        color: inherit;
+        justify-self: start;
+
+        &:hover .app-name {
+            color: var(--accent);
+        }
+    }
+
+    .app-icon {
+        width: 3.25rem;
+        height: 3.25rem;
+        border-radius: 22.5%;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .app-name {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.2rem, 2.2vw, 1.4rem);
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        transition: color 0.15s ease;
+    }
+
+    .app-desc {
+        margin: 0;
+        font-size: 0.96rem;
+        line-height: 1.65;
+        color: var(--text-secondary);
+
+        & strong {
+            color: var(--text-primary);
+            font-weight: 560;
+        }
+    }
+
+    .app-link-primary {
+        justify-self: start;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--accent);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .app-screens {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.6rem 0.75rem;
+        text-decoration: none;
+        min-width: 0;
+    }
+
+    .app-screen {
+        margin: 0;
+        width: 54%;
+        border-radius: 1.15rem;
+        overflow: hidden;
+        border: 2px solid var(--border-strong);
+        background: var(--surface-crust);
+        box-shadow: var(--shadow-md);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
+
+        & img {
+            width: 100%;
+            display: block;
+        }
+    }
+
+    .app-screen--left {
+        position: relative;
+        z-index: 1;
+        transform: translateX(0.5rem) rotate(-3.5deg);
+    }
+
+    .app-screen--right {
+        position: relative;
+        z-index: 2;
+        transform: translateX(-0.5rem) translateY(0.25rem) rotate(3.5deg);
+    }
+
+    .app-screens:hover .app-screen {
+        border-color: var(--accent);
+    }
+
+    .app-screens:hover .app-screen--left {
+        transform: translateX(0.15rem) rotate(-5deg);
+    }
+
+    .app-screens:hover .app-screen--right {
+        transform: translateX(-0.15rem) translateY(0.05rem) rotate(5deg);
+    }
+
+    @media (width < 640px) {
+        .app-screens {
+            justify-content: flex-start;
+            max-inline-size: 18rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .app-screen {
+            transition: none;
+        }
+
+        .app-screens:hover .app-screen--left {
+            transform: translateX(0.5rem) rotate(-3.5deg);
+        }
+
+        .app-screens:hover .app-screen--right {
+            transform: translateX(-0.5rem) translateY(0.25rem) rotate(3.5deg);
+        }
+    }
+</style>

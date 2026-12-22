@@ -1,0 +1,323 @@
+---
+import { SITE } from '../data/site';
+import { parseBskyPostRef } from '../lib/atproto';
+
+interface Props {
+    bskyPost: string;
+}
+
+const { bskyPost } = Astro.props;
+const parsed = parseBskyPostRef(bskyPost);
+---
+
+{
+    parsed && (
+        <section
+            class="bsky-comments"
+            aria-labelledby="bsky-comments-heading"
+            data-bsky-comments
+            data-at-uri={parsed.atUri}
+            data-web-url={parsed.webUrl}
+            data-bsky-app-url={SITE.atproto.bskyAppUrl}
+        >
+            <div class="bsky-head">
+                <h2 id="bsky-comments-heading" class="bsky-title">
+                    Comments
+                </h2>
+                <a href={parsed.webUrl} class="bsky-reply-link" target="_blank" rel="noopener noreferrer">
+                    Reply on Bluesky ↗
+                </a>
+            </div>
+
+            <p class="bsky-stats" data-bsky-stats>
+                Loading Bluesky thread...
+            </p>
+
+            <ol class="bsky-thread" data-bsky-thread />
+        </section>
+    )
+}
+
+<script>
+    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto', style: 'short' });
+
+    function formatRelative(iso: string): string {
+        const ts = new Date(iso).getTime();
+        if (Number.isNaN(ts)) return '';
+        const diffSec = Math.round((ts - Date.now()) / 1000);
+        const abs = Math.abs(diffSec);
+        if (abs < 60) return 'just now';
+        if (abs < 3600) return rtf.format(Math.round(diffSec / 60), 'minute');
+        if (abs < 86400) return rtf.format(Math.round(diffSec / 3600), 'hour');
+        if (abs < 2592000) return rtf.format(Math.round(diffSec / 86400), 'day');
+        return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
+            new Date(ts)
+        );
+    }
+
+    function postUrl(appUrl: string, uri: string, handle: string): string {
+        const rkey = uri.split('/').pop() ?? '';
+        return `${appUrl}/profile/${encodeURIComponent(handle)}/post/${encodeURIComponent(rkey)}`;
+    }
+
+    function renderNode(node: any, appUrl: string, depth = 0): HTMLLIElement | null {
+        if (!node || node.$type !== 'app.bsky.feed.defs#threadViewPost' || !node.post) return null;
+        const post = node.post;
+        const author = post.author ?? {};
+        const text = String(post.record?.text ?? '').trim();
+        if (!text) return null;
+
+        const li = document.createElement('li');
+        li.className = 'bsky-item';
+
+        const header = document.createElement('div');
+        header.className = 'bsky-item-head';
+
+        const authorLink = document.createElement('a');
+        authorLink.className = 'bsky-author';
+        authorLink.href = `${appUrl}/profile/${encodeURIComponent(author.handle || author.did)}`;
+        authorLink.target = '_blank';
+        authorLink.rel = 'noopener noreferrer';
+
+        if (author.avatar) {
+            const img = document.createElement('img');
+            img.className = 'bsky-avatar';
+            img.src = author.avatar;
+            img.alt = '';
+            img.width = 24;
+            img.height = 24;
+            img.loading = 'lazy';
+            authorLink.append(img);
+        }
+
+        const name = document.createElement('strong');
+        name.textContent = author.displayName || author.handle || 'Bluesky user';
+        authorLink.append(name);
+
+        const handle = document.createElement('span');
+        handle.className = 'bsky-handle';
+        handle.textContent = `@${author.handle}`;
+        authorLink.append(handle);
+
+        const timeLink = document.createElement('a');
+        timeLink.className = 'bsky-time';
+        timeLink.href = postUrl(appUrl, post.uri, author.handle || author.did);
+        timeLink.target = '_blank';
+        timeLink.rel = 'noopener noreferrer';
+        timeLink.textContent = formatRelative(post.record?.createdAt || post.indexedAt || '');
+
+        header.append(authorLink, timeLink);
+
+        const body = document.createElement('p');
+        body.className = 'bsky-body';
+        body.textContent = text;
+
+        li.append(header, body);
+
+        const likes = Number(post.likeCount ?? 0);
+        if (likes > 0) {
+            const meta = document.createElement('div');
+            meta.className = 'bsky-item-meta';
+            meta.textContent = likes === 1 ? '1 like' : `${likes} likes`;
+            li.append(meta);
+        }
+
+        const replies = Array.isArray(node.replies) ? node.replies : [];
+        if (replies.length > 0 && depth < 4) {
+            const sub = document.createElement('ol');
+            sub.className = 'bsky-replies';
+            for (const child of replies) {
+                const childEl = renderNode(child, appUrl, depth + 1);
+                if (childEl) sub.append(childEl);
+            }
+            if (sub.childElementCount > 0) li.append(sub);
+        }
+
+        return li;
+    }
+
+    async function hydrateComments(root: HTMLElement) {
+        const atUri = root.dataset.atUri;
+        const appUrl = root.dataset.bskyAppUrl || 'https://mu.social';
+        const statsEl = root.querySelector<HTMLElement>('[data-bsky-stats]');
+        const threadEl = root.querySelector<HTMLOListElement>('[data-bsky-thread]');
+        if (!atUri || !statsEl || !threadEl) return;
+
+        try {
+            const url = `https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?uri=${encodeURIComponent(atUri)}&depth=6`;
+            const res = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const data = await res.json();
+            const thread = data.thread;
+            const post = thread?.post;
+            if (!post) {
+                statsEl.textContent = 'No Bluesky thread found yet.';
+                return;
+            }
+
+            const likes = Number(post.likeCount ?? 0);
+            const reposts = Number(post.repostCount ?? 0);
+            const replyCount = Number(post.replyCount ?? 0);
+            statsEl.textContent = `${likes} ${likes === 1 ? 'like' : 'likes'} · ${reposts} ${reposts === 1 ? 'repost' : 'reposts'} · ${replyCount} ${replyCount === 1 ? 'reply' : 'replies'}`;
+
+            const replies = Array.isArray(thread.replies) ? thread.replies : [];
+            replies.sort((a: any, b: any) => {
+                const ta = new Date(a?.post?.record?.createdAt ?? 0).getTime();
+                const tb = new Date(b?.post?.record?.createdAt ?? 0).getTime();
+                return ta - tb;
+            });
+
+            threadEl.replaceChildren();
+            for (const r of replies) {
+                const el = renderNode(r, appUrl, 0);
+                if (el) threadEl.append(el);
+            }
+
+            if (threadEl.childElementCount === 0) {
+                const empty = document.createElement('li');
+                empty.className = 'bsky-empty';
+                empty.textContent = 'No replies yet - reply on Bluesky to start the conversation.';
+                threadEl.append(empty);
+            }
+        } catch {
+            statsEl.textContent = 'Could not load Bluesky comments right now.';
+        }
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-bsky-comments]').forEach((el) => hydrateComments(el));
+</script>
+
+<style>
+    .bsky-comments {
+        display: grid;
+        gap: 0.9rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .bsky-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+    }
+
+    .bsky-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 1.15rem;
+        font-weight: 650;
+    }
+
+    .bsky-reply-link {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--accent);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .bsky-stats {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+
+    .bsky-thread,
+    .bsky-thread :global(.bsky-replies) {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.9rem;
+    }
+
+    .bsky-thread :global(.bsky-replies) {
+        margin-top: 0.75rem;
+        padding-inline-start: 1rem;
+        border-inline-start: 2px solid var(--border-subtle);
+    }
+
+    .bsky-thread :global(.bsky-item) {
+        display: grid;
+        gap: 0.35rem;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid var(--border-subtle);
+
+        &:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+    }
+
+    .bsky-thread :global(.bsky-item-head) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem 0.75rem;
+    }
+
+    .bsky-thread :global(.bsky-author) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        text-decoration: none;
+        color: var(--text-primary);
+        font-size: 0.88rem;
+
+        &:hover strong {
+            color: var(--accent);
+        }
+    }
+
+    .bsky-thread :global(.bsky-avatar) {
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 999px;
+        object-fit: cover;
+        border: 1px solid var(--border-subtle);
+    }
+
+    .bsky-thread :global(.bsky-handle) {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .bsky-thread :global(.bsky-time) {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+
+    .bsky-thread :global(.bsky-body) {
+        margin: 0;
+        font-size: 0.94rem;
+        line-height: 1.58;
+        white-space: pre-wrap;
+        color: var(--text-primary);
+    }
+
+    .bsky-thread :global(.bsky-item-meta) {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--text-muted);
+    }
+
+    .bsky-thread :global(.bsky-empty) {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+</style>

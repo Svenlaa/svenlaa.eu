@@ -1,0 +1,186 @@
+/**
+ * Modern Web Platform enhancements & progressive-enhancement fallbacks.
+ * Conditionally loads polyfills ONLY when native support is missing.
+ */
+
+// 1. Conditional polyfills (Popover API & Invoker Commands API)
+if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    import('@oddbird/popover-polyfill');
+}
+if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    import('invokers-polyfill');
+}
+
+// 2. Cross-Document View Transitions directional typing via Navigation API
+const ROUTE_DEPTH = (pathname: string): number => {
+    const clean = pathname.replace(/\/+$/, '') || '/';
+    if (clean === '/') return 0;
+    return clean.split('/').filter(Boolean).length;
+};
+
+if ('onpagereveal' in window) {
+    window.addEventListener('pagereveal', (event: any) => {
+        if (!event.viewTransition) return;
+        event.viewTransition.ready?.catch(() => {});
+        event.viewTransition.finished?.catch(() => {});
+        const nav = (window as any).navigation;
+        if (!nav?.activation) return;
+
+        const { from, entry, navigationType } = nav.activation;
+        if (!from?.url || !entry?.url) return;
+
+        try {
+            const fromPath = new URL(from.url).pathname;
+            const toPath = new URL(entry.url).pathname;
+            if (fromPath === toPath) return;
+
+            if (navigationType === 'traverse') {
+                const isBack = (entry.index ?? 0) < (from.index ?? 0);
+                event.viewTransition.types?.add(isBack ? 'backward' : 'forward');
+                return;
+            }
+
+            const fromDepth = ROUTE_DEPTH(fromPath);
+            const toDepth = ROUTE_DEPTH(toPath);
+            if (toDepth > fromDepth) {
+                event.viewTransition.types?.add('forward');
+            } else if (toDepth < fromDepth) {
+                event.viewTransition.types?.add('backward');
+            }
+        } catch {
+            // Ignore malformed URLs
+        }
+    });
+}
+
+// 3. Top-layer dialog fallbacks (closedby="any" for Safari + exit animation fallback for Firefox/Safari)
+let supportsDisplayTransition: boolean | undefined;
+function canTransitionDisplay(): boolean {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit(): boolean {
+    return Boolean(window.CSS?.supports?.('overlay', 'auto')) && canTransitionDisplay();
+}
+
+export async function closeDialogSmoothly(dialog: HTMLDialogElement) {
+    if (!dialog.open) return;
+    if (!supportsTopLayerExit()) {
+        dialog.setAttribute('data-closing', '');
+        const animations = dialog.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+            await Promise.race([
+                Promise.allSettled(animations.map((a) => a.finished)),
+                new Promise((r) => setTimeout(r, 400)),
+            ]);
+        }
+        if (!dialog.hasAttribute('data-closing')) return;
+        dialog.removeAttribute('data-closing');
+    }
+    dialog.close();
+}
+
+document.querySelectorAll<HTMLDialogElement>('dialog[closedby="any"]').forEach((dialog) => {
+    // Fallback for browsers without native closedBy (e.g. Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        dialog.addEventListener('click', (event) => {
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            const inside =
+                rect.top <= event.clientY &&
+                event.clientY <= rect.top + rect.height &&
+                rect.left <= event.clientX &&
+                event.clientX <= rect.left + rect.width;
+            if (!inside) {
+                closeDialogSmoothly(dialog);
+            }
+        });
+    }
+
+    dialog.addEventListener('cancel', (event) => {
+        if (!supportsTopLayerExit()) {
+            event.preventDefault();
+            closeDialogSmoothly(dialog);
+        }
+    });
+});
+
+// 5. Scroll progress bar fallback for browsers without animation-timeline: scroll()
+const progressEl = document.querySelector<HTMLElement>('.scroll-progress');
+if (progressEl && !window.CSS?.supports?.('animation-timeline', 'scroll()')) {
+    const updateProgress = () => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+        progressEl.style.transform = `scaleX(${ratio})`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+}
+
+// 6. Copy-to-clipboard buttons (Async Clipboard API with non-HTTPS fallback)
+async function copyText(text: string): Promise<boolean> {
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch {
+            // Fall through to execCommand fallback
+        }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    ta.style.pointerEvents = 'none';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try {
+        ok = document.execCommand('copy');
+    } catch {
+        ok = false;
+    }
+    ta.remove();
+    return ok;
+}
+
+const copyTimers = new WeakMap<HTMLButtonElement, number>();
+
+function flashCopied(btn: HTMLButtonElement, label: string) {
+    const original = btn.dataset.originalLabel ?? btn.textContent?.trim() ?? 'Copy';
+    btn.dataset.originalLabel = original;
+    btn.textContent = label;
+    btn.dataset.copied = 'true';
+
+    const prevTimer = copyTimers.get(btn);
+    if (prevTimer) window.clearTimeout(prevTimer);
+    copyTimers.set(
+        btn,
+        window.setTimeout(() => {
+            btn.textContent = original;
+            delete btn.dataset.copied;
+            copyTimers.delete(btn);
+        }, 1800)
+    );
+}
+
+document.addEventListener('click', async (event) => {
+    const btn = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-copy-text]');
+    if (!btn) return;
+    const text = btn.dataset.copyText;
+    if (!text) return;
+    const copied = await copyText(text);
+    flashCopied(btn, copied ? (btn.dataset.copiedLabel ?? 'Copied!') : 'Failed');
+});
