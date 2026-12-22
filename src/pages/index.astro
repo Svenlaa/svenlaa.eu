@@ -126,7 +126,9 @@ const accentVarMap: Record<string, string> = {
         <!-- Socials -->
         <section class="home-section" aria-labelledby="socials-heading">
             <div class="section-head">
-                <h2 id="socials-heading" class="section-title">Elsewhere</h2>
+                <h2 id="socials-heading" class="section-title">
+                    <RollerText options={[...SITE.socialsHeadings]} />
+                </h2>
             </div>
 
             <ul class="social-list">

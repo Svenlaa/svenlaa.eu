@@ -20,6 +20,7 @@ export const SITE = {
     timeZone: 'Europe/Amsterdam',
     bio: 'I build websites and Android apps. I live in Overijssel, the Netherlands.',
     roles: ['a web developer', 'a software engineer', 'a nerd', 'a code detective', 'a frog enthusiast'],
+    socialsHeadings: ['Other places', 'Elsewhere', 'Also at', 'Other ponds'],
     home: {
         recentPostsCount: 6,
     },
