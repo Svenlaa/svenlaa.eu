@@ -18,6 +18,78 @@ const ROUTE_DEPTH = (pathname: string): number => {
     return clean.split('/').filter(Boolean).length;
 };
 
+if ('onpageswap' in window) {
+    let lastClickedPagerSlug: string | null = null;
+    let activePagerEl: HTMLElement | null = null;
+
+    const clearActivePagerVt = () => {
+        if (!activePagerEl) return;
+        activePagerEl.style.viewTransitionName = '';
+        (activePagerEl.style as CSSStyleDeclaration & { viewTransitionClass?: string }).viewTransitionClass = '';
+        activePagerEl = null;
+    };
+
+    document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+        const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a.pager-link');
+        const slugEl = link?.querySelector<HTMLElement>('[data-vt-post-slug]');
+        lastClickedPagerSlug = slugEl?.dataset.vtPostSlug ?? null;
+    });
+
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+            clearActivePagerVt();
+            lastClickedPagerSlug = null;
+        }
+    });
+
+    window.addEventListener('pageswap', (event: any) => {
+        if (!event.viewTransition) return;
+        event.viewTransition.ready?.catch(() => {});
+        event.viewTransition.finished?.catch(() => {});
+
+        let targetSlug = lastClickedPagerSlug;
+        lastClickedPagerSlug = null;
+
+        const targetUrl = event.activation?.entry?.url;
+        if (targetUrl) {
+            try {
+                const targetPath = new URL(targetUrl).pathname
+                    .replace(/\/index\.html$/, '')
+                    .replace(/\.html$/, '')
+                    .replace(/\/+$/, '');
+                const match = targetPath.match(/^\/blog\/([^/]+)$/);
+                targetSlug = match ? decodeURIComponent(match[1]) : null;
+            } catch {
+                // Keep click-derived fallback slug
+            }
+        }
+
+        if (!targetSlug) return;
+        const pagerTitle = document.querySelector<HTMLElement>(
+            `[data-vt-post-slug="${CSS.escape(targetSlug)}"]`
+        );
+        if (!pagerTitle) return;
+
+        const rect = pagerTitle.getBoundingClientRect();
+        const isVisible =
+            rect.width > 0 &&
+            rect.height > 0 &&
+            rect.bottom > 0 &&
+            rect.top < window.innerHeight;
+        if (!isVisible) return;
+
+        clearActivePagerVt();
+        pagerTitle.style.viewTransitionName = `post-title-${targetSlug}`;
+        (pagerTitle.style as CSSStyleDeclaration & { viewTransitionClass?: string }).viewTransitionClass = 'post-title';
+        activePagerEl = pagerTitle;
+
+        event.viewTransition.finished?.finally(clearActivePagerVt);
+    });
+}
+
 if ('onpagereveal' in window) {
     window.addEventListener('pagereveal', (event: any) => {
         if (!event.viewTransition) return;

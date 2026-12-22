@@ -55,7 +55,7 @@ const standardDocumentUri = post.data.standardRkey
             </nav>
 
             <h1 class="article-title">
-                <span class="vt-inline" style={`view-transition-name: post-title-${post.id}`}>{post.data.title}</span>
+                <span class="vt-inline" style={`view-transition-name: post-title-${post.id}; view-transition-class: post-title`}>{post.data.title}</span>
             </h1>
 
             <div class="article-meta">
@@ -89,13 +89,13 @@ const standardDocumentUri = post.data.standardRkey
                     {newerPost && (
                         <a href={`/blog/${newerPost.id}`} class="pager-link">
                             <span class="pager-dir">← Newer</span>
-                            <span class="pager-title">{newerPost.data.title}</span>
+                            <span class="pager-title vt-inline" data-vt-post-slug={newerPost.id}>{newerPost.data.title}</span>
                         </a>
                     )}
                     {olderPost && (
                         <a href={`/blog/${olderPost.id}`} class="pager-link pager-link--older">
                             <span class="pager-dir">Older →</span>
-                            <span class="pager-title">{olderPost.data.title}</span>
+                            <span class="pager-title vt-inline" data-vt-post-slug={olderPost.id}>{olderPost.data.title}</span>
                         </a>
                     )}
                 </nav>
@@ -184,6 +184,10 @@ const standardDocumentUri = post.data.standardRkey
     .pager-link--older {
         margin-inline-start: auto;
         text-align: end;
+
+        .pager-title {
+            justify-self: end;
+        }
     }
 
     .pager-dir {
