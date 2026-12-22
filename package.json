@@ -8,8 +8,7 @@
         "dev": "astro dev",
         "build": "astro build",
         "preview": "astro preview",
-        "check": "astro check",
-        "publish:atproto": "node scripts/publish-standard-site.mjs"
+        "check": "astro check"
     },
     "dependencies": {
         "@astrojs/mdx": "^4.3.0",

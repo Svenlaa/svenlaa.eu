@@ -20,11 +20,6 @@ pnpm preview  # preview built dist/ locally
 - **Standard.site (`site.standard.publication` & `site.standard.document`)**:
   - Bidirectional verification file lives at `/.well-known/site.standard.publication` (`at://did:plc:rks3gyeobrz5wwjonxgaijxw/site.standard.publication/self`) alongside `/.well-known/atproto-did`.
   - Add `standardRkey: "<slug>"` to any post's frontmatter to emit `<link rel="site.standard.document" href="at://...">` in its `<head>`.
-  - Preview or publish your publication and documents to `eurosky.social`:
-    ```bash
-    pnpm publish:atproto --dry-run
-    ATPROTO_APP_PASSWORD="xxxx-xxxx-xxxx-xxxx" pnpm publish:atproto
-    ```
 
 ## Deploying on Caddy
 
