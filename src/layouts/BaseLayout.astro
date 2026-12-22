@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-sans';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 
@@ -20,10 +20,16 @@ interface Props {
     standardDocumentUri?: string;
 }
 
+const cleanPathname =
+    Astro.url.pathname
+        .replace(/\/index\.html$/, '')
+        .replace(/\.html$/, '')
+        .replace(/\/+$/, '') || '/';
+
 const {
     title,
     description = SITE.bio,
-    canonical = new URL(Astro.url.pathname, SITE.url).toString(),
+    canonical = new URL(cleanPathname, SITE.url).toString(),
     mood = 'default',
     showProgress = false,
     ogType = 'website',
@@ -70,6 +76,11 @@ const speculationRules = JSON.stringify({
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="color-scheme" content="light dark" />
+        <script is:inline>
+            if (navigator.connection && navigator.connection.saveData) {
+                document.documentElement.dataset.saveData = 'true';
+            }
+        </script>
 
         <title>{fullTitle}</title>
         <meta name="description" content={description} />
@@ -92,13 +103,25 @@ const speculationRules = JSON.stringify({
 
         <!-- Speculative prerendering for instant MPA navigation -->
         <script type="speculationrules" is:inline set:html={speculationRules} />
+
+        <!-- Fallback for browsers without @media (scripting: none) -->
+        <noscript>
+            <style>
+                .js-only {
+                    display: none !important;
+                }
+                .no-js-only {
+                    display: revert;
+                }
+            </style>
+        </noscript>
     </head>
     <body>
         <a href="#main-content" class="skip-link">Skip to content</a>
 
         {showProgress && <div class="scroll-progress" aria-hidden="true" />}
 
-        <SiteHeader currentPath={Astro.url.pathname} />
+        <SiteHeader currentPath={cleanPathname} />
 
         <main id="main-content" style="view-transition-name: page-body">
             <slot />

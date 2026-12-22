@@ -25,7 +25,7 @@ function formatArtistList(artists: string[]): string {
 ---
 
 <p
-    class="teal-line"
+    class="teal-line js-only"
     data-teal-widget
     data-pds={SITE.atproto.pdsUrl}
     data-did={SITE.atproto.did}
@@ -34,29 +34,27 @@ function formatArtistList(artists: string[]): string {
     data-jetstream={SITE.atproto.jetstreamUrl}
     data-poll-ms={SITE.atproto.pollIntervalMs}
 >
-    <span
+    <span class="teal-text"><span
         class="teal-dot"
         data-teal-dot
-        data-live={activeTrack?.isPlaying ? 'true' : 'false'}
+        data-live="false"
         aria-hidden="true"
-    ></span><span class="teal-text">
-        <span data-teal-state>{activeTrack?.isPlaying ? 'Listening to' : 'Last played'}</span>
-        <a
-            href={SITE.atproto.tealProfileUrl}
-            class="teal-track"
-            data-teal-hero-track
-            target="_blank"
-            rel="noopener noreferrer"
-        >{activeTrack ? activeTrack.trackName : 'nothing right now'}</a><span
+    ></span><span data-teal-state>Last played</span>
+        <span class="teal-track" data-teal-hero-track>{activeTrack ? activeTrack.trackName : 'nothing right now'}</span><span
             class="teal-artist"
             data-teal-hero-artist
             title={activeTrack && activeTrack.artists.length > 1 ? activeTrack.artists.join(', ') : undefined}
         >{activeTrack && activeTrack.artists.length > 0 ? ` by ${formatArtistList(activeTrack.artists)}` : ''}</span><time
             class="teal-when"
             datetime={activeTrack?.time ?? ''}
-            data-teal-when={activeTrack?.isPlaying ? '' : (activeTrack?.time ?? '')}
+            data-teal-when={activeTrack?.time ?? ''}
         ></time>
-    </span>
+        <span class="teal-source">on&nbsp;<a
+            href={SITE.atproto.tealProfileUrl}
+            class="teal-link"
+            target="_blank"
+            rel="noopener noreferrer"
+        >teal.fm</a></span></span>
 </p>
 
 <script>
@@ -75,7 +73,7 @@ function formatArtistList(artists: string[]): string {
         return artists[0];
     }
 
-    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto', style: 'short' });
+    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto', style: 'long' });
 
     function formatRelative(iso: string): string {
         const ts = new Date(iso).getTime();
@@ -105,7 +103,7 @@ function formatArtistList(artists: string[]): string {
         const refreshRelativeTime = () => {
             if (!whenEl) return;
             const iso = whenEl.dataset.tealWhen;
-            whenEl.textContent = iso ? ` · ${formatRelative(iso)}` : '';
+            whenEl.textContent = iso ? ` ${formatRelative(iso)}` : '';
         };
 
         const renderTrack = (track: {
@@ -133,7 +131,7 @@ function formatArtistList(artists: string[]): string {
                 } else {
                     whenEl.dataset.tealWhen = track.time;
                     whenEl.dateTime = track.time;
-                    whenEl.textContent = ` · ${formatRelative(track.time)}`;
+                    whenEl.textContent = ` ${formatRelative(track.time)}`;
                 }
             }
         };
@@ -226,9 +224,14 @@ function formatArtistList(artists: string[]): string {
             }
         };
 
+        const saveData =
+            Boolean((navigator as any).connection?.saveData) ||
+            window.matchMedia('(prefers-reduced-data: reduce)').matches;
+
         const startLive = () => {
             refreshRelativeTime();
             void fetchLatest();
+            if (saveData) return;
             if (relTimer === undefined) relTimer = window.setInterval(refreshRelativeTime, 30_000);
             if (pollTimer === undefined) {
                 pollTimer = window.setInterval(() => {
@@ -256,7 +259,7 @@ function formatArtistList(artists: string[]): string {
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
                 refreshRelativeTime();
-                void fetchLatest();
+                if (!saveData) void fetchLatest();
             }
         });
 
@@ -272,55 +275,54 @@ function formatArtistList(artists: string[]): string {
 
 <style>
     .teal-line {
-        margin: -0.35rem 0 0;
-        display: flex;
-        align-items: baseline;
-        gap: 0.45rem;
+        margin: 0;
         min-width: 0;
         max-inline-size: 100%;
         font-size: 0.85rem;
-        line-height: 1.45;
+        line-height: 1.5;
         color: var(--text-muted);
     }
 
     .teal-dot {
-        width: 0.4rem;
-        height: 0.4rem;
+        display: inline-block;
+        width: 0.42rem;
+        height: 0.42rem;
         border-radius: 999px;
         background: var(--text-muted);
         opacity: 0.45;
-        flex-shrink: 0;
-        transform: translateY(-0.08em);
+        vertical-align: 0.08em;
+        margin-inline-end: 0.5rem;
 
         &[data-live='true'] {
             background: var(--color-teal);
-            opacity: 0.9;
+            opacity: 0.95;
         }
     }
 
     .teal-text {
-        min-width: 0;
         overflow-wrap: break-word;
     }
 
     .teal-track {
-        color: var(--text-secondary);
-        font-weight: 500;
-        text-decoration-color: color-mix(in oklch, var(--text-muted) 45%, transparent);
-
-        &:hover {
-            color: var(--color-teal);
-            text-decoration-color: var(--color-teal);
-        }
+        color: var(--text-primary);
+        font-weight: 550;
     }
 
     .teal-artist {
         color: var(--text-muted);
     }
 
-    .teal-when {
-        font-family: var(--font-mono);
-        font-size: 0.76rem;
-        opacity: 0.8;
+    .teal-source {
+        white-space: nowrap;
+    }
+
+    .teal-link {
+        color: var(--text-muted);
+        text-decoration-color: color-mix(in oklch, var(--text-muted) 45%, transparent);
+
+        &:hover {
+            color: var(--color-teal);
+            text-decoration-color: var(--color-teal);
+        }
     }
 </style>

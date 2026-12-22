@@ -4,10 +4,10 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
     site: 'https://svenlaa.eu',
-    trailingSlash: 'ignore',
+    trailingSlash: 'never',
     integrations: [mdx(), sitemap()],
     build: {
-        format: 'directory',
+        format: 'file',
     },
     markdown: {
         smartypants: false,

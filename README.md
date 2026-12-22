@@ -28,7 +28,15 @@ pnpm preview  # preview built dist/ locally
 
 ## Deploying on Caddy
 
-Serve the generated `dist/` folder directly with Caddy's `file_server`.
+Serve the generated `dist/` folder directly with Caddy's `file_server`. Because Astro builds clean `.html` files (`build.format: 'file'`, `trailingSlash: 'never'`), use `try_files` so paths like `/blog` resolve to `blog.html` without a trailing-slash redirect:
+
+```caddy
+@trailingSlash path_regexp slash ^(.+)/$
+redir @trailingSlash {re.slash.1} 308
+
+try_files {path}.html {path} {path}/index.html
+file_server
+```
 
 ### Optional: Proxying teal.fm ATProto requests through Caddy
 

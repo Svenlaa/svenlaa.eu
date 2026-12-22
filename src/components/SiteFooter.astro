@@ -7,11 +7,11 @@ const feedUrl = `${SITE.url}/feed.xml`;
 
 <footer class="site-footer" data-tz={SITE.timeZone}>
     <div class="shell footer-inner">
-        <p class="footer-clock">
-            <time id="footer-nl-time" title="Sven's local time (Europe/Amsterdam)">--:--</time>
+        <p class="footer-clock js-only" data-clock-ready="false">
+            <time id="footer-nl-time" title="Sven's local time (Europe/Amsterdam)">&nbsp;</time>
             <span class="sep" aria-hidden="true">·</span>
-            <a href="/blog/time-notation/" class="ao-link" title="Read about A/O time notation">
-                <span id="footer-ao-time">A---</span>
+            <a href="/blog/time-notation" class="ao-link" title="Read about A/O time notation">
+                <span id="footer-ao-time">&nbsp;</span>
             </a>
         </p>
 
@@ -53,7 +53,7 @@ const feedUrl = `${SITE.url}/feed.xml`;
                 <code class="rss-url">{feedUrl}</code>
                 <button
                     type="button"
-                    class="btn btn--primary btn-xs"
+                    class="btn btn--primary btn-xs js-only"
                     data-copy-text={feedUrl}
                     data-copied-label="Copied!"
                 >
@@ -79,10 +79,13 @@ const feedUrl = `${SITE.url}/feed.xml`;
                     Esc
                 </button>
             </header>
-            <p class="popover-desc">
+            <p class="popover-desc js-only">
                 Native web platform features active in your current browser:
             </p>
-            <ul class="platform-checks" id="platform-checks">
+            <p class="popover-desc no-js-only">
+                JavaScript is disabled - native HTML and CSS features are still active.
+            </p>
+            <ul class="platform-checks js-only" id="platform-checks">
                 <li data-cap="view-transition"><span>Cross-document View Transitions</span><em class="cap-status">...</em></li>
                 <li data-cap="speculation"><span>Speculation Rules</span><em class="cap-status">...</em></li>
                 <li data-cap="light-dark"><span>CSS <code>light-dark()</code></span><em class="cap-status">...</em></li>
@@ -139,6 +142,9 @@ const feedUrl = `${SITE.url}/feed.xml`;
         const mins = hour * 60 + minute - 6 * 60;
         const wrapped = mins < 0 ? mins + 1440 : mins;
         aoEl.textContent = `${wrapped >= 1000 ? 'O' : 'A'}${String(wrapped % 1000).padStart(3, '0')}`;
+
+        const clockEl = nlEl.closest<HTMLElement>('.footer-clock');
+        if (clockEl) clockEl.dataset.clockReady = 'true';
     }
 
     let clockTimer: number | undefined;
@@ -207,6 +213,12 @@ const feedUrl = `${SITE.url}/feed.xml`;
         font-size: 0.8rem;
         color: var(--text-muted);
         font-variant-numeric: tabular-nums;
+        opacity: 0;
+        transition: opacity 0.14s ease;
+
+        &[data-clock-ready='true'] {
+            opacity: 1;
+        }
     }
 
     .ao-link {

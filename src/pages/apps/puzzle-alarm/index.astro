@@ -40,7 +40,7 @@ const screenshots = [
     <div class="shell pa-page">
         <header class="pa-hero">
             <nav class="breadcrumb" aria-label="Breadcrumb">
-                <a href="/apps/" class="back-link">
+                <a href="/apps" class="back-link">
                     <span aria-hidden="true">←</span> <span class="vt-inline" style="view-transition-name: vt-apps">Apps</span>
                 </a>
             </nav>
@@ -61,7 +61,7 @@ const screenshots = [
                 <strong>Suguru</strong> or <strong>6x6 Mini Sudoku</strong>.
             </p>
             <p class="pa-meta">
-                <a href="/apps/puzzle-alarm/privacy/">Privacy Policy</a>
+                <a href="/apps/puzzle-alarm/privacy">Privacy Policy</a>
             </p>
         </header>
 
@@ -392,6 +392,13 @@ const screenshots = [
         &:hover {
             transform: translateY(-3px);
             border-color: var(--accent);
+        }
+    }
+
+    @media (scripting: none) {
+        .shot-trigger {
+            cursor: default;
+            pointer-events: none;
         }
     }
 

@@ -25,8 +25,8 @@ export const SITE = {
     },
     nav: [
         { label: 'Home', href: '/' },
-        { label: 'Blog', href: '/blog/' },
-        { label: 'Apps', href: '/apps/' },
+        { label: 'Blog', href: '/blog' },
+        { label: 'Apps', href: '/apps' },
     ] satisfies NavItem[],
     atproto: {
         did: 'did:plc:rks3gyeobrz5wwjonxgaijxw',

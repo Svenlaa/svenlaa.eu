@@ -15,7 +15,7 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
         <section class="apps-list" aria-label="Available apps">
             <article class="app-row">
                 <div class="app-row-main">
-                    <a href="/apps/puzzle-alarm/" class="app-identity">
+                    <a href="/apps/puzzle-alarm" class="app-identity">
                         <Image
                             src={puzzleLogo}
                             alt=""
@@ -34,10 +34,10 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
                         <strong>6x6 Mini Sudoku</strong>. No snooze button, no ads, 100% offline.
                     </p>
 
-                    <a href="/apps/puzzle-alarm/" class="app-link-primary">Details →</a>
+                    <a href="/apps/puzzle-alarm" class="app-link-primary">Details →</a>
                 </div>
 
-                <a href="/apps/puzzle-alarm/" class="app-screens" aria-label="View Puzzle Alarm screenshots">
+                <a href="/apps/puzzle-alarm" class="app-screens" aria-label="View Puzzle Alarm screenshots">
                     <figure class="app-screen app-screen--left">
                         <Image
                             src={puzzleHome}
@@ -215,8 +215,10 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
 
     @media (width < 640px) {
         .app-screens {
-            justify-content: flex-start;
+            justify-content: center;
+            margin-inline: auto;
             max-inline-size: 18rem;
+            width: 100%;
         }
     }
 

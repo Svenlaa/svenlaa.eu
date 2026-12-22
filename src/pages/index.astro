@@ -38,7 +38,7 @@ const accentVarMap: Record<string, string> = {
         <section class="hero" aria-labelledby="hero-title">
             <div class="hero-identity">
                 {
-                    profile.avatarUrl && (
+                    (profile.avatarThumbUrl ?? profile.avatarUrl) && (
                         <a
                             href={SITE.atproto.profileUrl}
                             class="hero-avatar-link"
@@ -47,7 +47,7 @@ const accentVarMap: Record<string, string> = {
                             title={`@${SITE.atproto.handle} on Bluesky`}
                         >
                             <img
-                                src={profile.avatarUrl}
+                                src={profile.avatarThumbUrl ?? profile.avatarUrl}
                                 alt={SITE.author}
                                 width="56"
                                 height="56"
@@ -69,14 +69,14 @@ const accentVarMap: Record<string, string> = {
         <section class="home-section" aria-labelledby="writing-heading">
             <div class="section-head">
                 <h2 id="writing-heading" class="section-title">Writing</h2>
-                <a href="/blog/" class="section-link">All {allPosts.length} posts →</a>
+                <a href="/blog" class="section-link">All {allPosts.length} posts →</a>
             </div>
 
             <ol class="post-feed">
                 {
                     recentPosts.map((post) => (
                         <li class="post-feed-item">
-                            <a href={`/blog/${post.id}/`} class="post-feed-link">
+                            <a href={`/blog/${post.id}`} class="post-feed-link">
                                 <span class="post-feed-title vt-inline" style={`view-transition-name: post-title-${post.id}`}>
                                     {post.data.title}
                                 </span>
@@ -93,7 +93,7 @@ const accentVarMap: Record<string, string> = {
         <!-- Android Apps: Puzzle Alarm -->
         <section class="home-section app-feature" aria-labelledby="apps-heading">
             <div class="app-feature-copy">
-                <a href="/apps/puzzle-alarm/" class="app-feature-head">
+                <a href="/apps/puzzle-alarm" class="app-feature-head">
                     <Image
                         src={puzzleLogo}
                         alt=""
@@ -110,10 +110,10 @@ const accentVarMap: Record<string, string> = {
                     A minimal alarm clock that only turns off once you solve a fresh <strong>Suguru</strong> or
                     <strong>6x6 Mini Sudoku</strong>. No snooze button, no ads, 100% offline.
                 </p>
-                <a href="/apps/puzzle-alarm/" class="inline-cta">More about Puzzle Alarm →</a>
+                <a href="/apps/puzzle-alarm" class="inline-cta">More about Puzzle Alarm →</a>
             </div>
 
-            <a href="/apps/puzzle-alarm/" class="app-feature-screens" aria-label="View Puzzle Alarm screenshots">
+            <a href="/apps/puzzle-alarm" class="app-feature-screens" aria-label="View Puzzle Alarm screenshots">
                 <figure class="phone-frame phone-frame--left">
                     <Image src={puzzleHome} alt="" widths={[200, 380]} sizes="(max-width: 640px) 44vw, 150px" loading="lazy" />
                 </figure>
@@ -418,8 +418,10 @@ const accentVarMap: Record<string, string> = {
 
     @media (width < 640px) {
         .app-feature-screens {
-            justify-content: flex-start;
+            justify-content: center;
+            margin-inline: auto;
             max-inline-size: 18rem;
+            width: 100%;
         }
     }
 

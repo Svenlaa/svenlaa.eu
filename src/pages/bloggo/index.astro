@@ -1,14 +1,14 @@
 ---
 import { SITE } from '../../data/site';
 
-const target = '/blog/';
+const target = '/blog';
 ---
 
 <!doctype html>
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <title>Moved to /blog/ · {SITE.name}</title>
+        <title>Moved to /blog · {SITE.name}</title>
         <meta http-equiv="refresh" content={`0; url=${target}`} />
         <link rel="canonical" href={`${SITE.url}${target}`} />
         <meta name="robots" content="noindex" />

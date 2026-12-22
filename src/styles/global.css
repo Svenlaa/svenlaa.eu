@@ -27,6 +27,20 @@
         display: none !important;
     }
 
+    .no-js-only {
+        display: none;
+    }
+
+    @media (scripting: none) {
+        .js-only {
+            display: none !important;
+        }
+
+        .no-js-only {
+            display: revert;
+        }
+    }
+
     img,
     picture,
     svg,
@@ -213,10 +227,21 @@
         --shadow-md: 0 10px 30px -12px color-mix(in oklch, var(--surface-crust) 70%, transparent);
         --shadow-lg: 0 24px 56px -18px color-mix(in oklch, #0b0b12 45%, transparent);
 
-        /* Typography */
-        --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
-        --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+        /* Typography (prefer local install before self-hosted variable web fonts) */
+        --font-sans: 'Noto Sans', 'Noto Sans Variable', Inter, system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', 'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Roboto Mono', 'Cascadia Code', monospace;
         --font-heading: var(--font-mono);
+
+        /* Skip web font downloads under Data Saver / prefers-reduced-data */
+        &[data-save-data='true'] {
+            --font-sans: 'Noto Sans', Inter, system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Roboto Mono', 'Cascadia Code', monospace;
+        }
+
+        @media (prefers-reduced-data: reduce) {
+            --font-sans: 'Noto Sans', Inter, system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Roboto Mono', 'Cascadia Code', monospace;
+        }
 
         /* Radii & Spacing */
         --radius-sm: 0.45rem;
@@ -738,8 +763,10 @@
     ::view-transition-group(vt-apps),
     ::view-transition-group(vt-blog),
     ::view-transition-group(vt-puzzle-alarm),
-    ::view-transition-group(vt-puzzle-alarm-icon) {
-        animation-duration: 0.34s;
+    ::view-transition-group(vt-puzzle-alarm-icon),
+    ::view-transition-group(active-tag-bg),
+    ::view-transition-group(.post-title) {
+        animation-duration: 0.3s;
         animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -750,7 +777,9 @@
     ::view-transition-old(vt-puzzle-alarm),
     ::view-transition-new(vt-puzzle-alarm),
     ::view-transition-old(vt-puzzle-alarm-icon),
-    ::view-transition-new(vt-puzzle-alarm-icon) {
+    ::view-transition-new(vt-puzzle-alarm-icon),
+    ::view-transition-old(active-tag-bg),
+    ::view-transition-new(active-tag-bg) {
         height: 100%;
         width: 100%;
     }

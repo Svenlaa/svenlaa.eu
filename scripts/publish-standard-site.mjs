@@ -110,7 +110,7 @@ for (const file of files) {
             site: PUB_URI,
             title: String(data.title ?? slug),
             description: data.description ? String(data.description) : autoDesc,
-            path: `/blog/${slug}/`,
+            path: `/blog/${slug}`,
             publishedAt: new Date(data.pubDate).toISOString(),
             tags: Array.isArray(data.tags) ? data.tags.map(String) : undefined,
             textContent: plainText,

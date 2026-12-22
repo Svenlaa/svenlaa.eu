@@ -16,14 +16,14 @@ interface QuickItem {
 
 const items: QuickItem[] = [
     { title: 'Home', subtitle: '/', href: '/', group: 'Pages' },
-    { title: 'Blog', subtitle: `/blog/ · ${posts.length} posts`, href: '/blog/', group: 'Pages' },
-    { title: 'Apps', subtitle: '/apps/', href: '/apps/', group: 'Pages' },
-    { title: 'Puzzle Alarm', subtitle: '/apps/puzzle-alarm/', href: '/apps/puzzle-alarm/', group: 'Pages' },
+    { title: 'Blog', subtitle: `/blog · ${posts.length} posts`, href: '/blog', group: 'Pages' },
+    { title: 'Apps', subtitle: '/apps', href: '/apps', group: 'Pages' },
+    { title: 'Puzzle Alarm', subtitle: '/apps/puzzle-alarm', href: '/apps/puzzle-alarm', group: 'Pages' },
     { title: 'RSS Feed', subtitle: '/feed.xml', href: '/feed.xml', group: 'Pages' },
     ...posts.map((post) => ({
         title: post.data.title,
         subtitle: post.data.pubDate.toISOString().slice(0, 10),
-        href: `/blog/${post.id}/`,
+        href: `/blog/${post.id}`,
         group: 'Blog' as const,
     })),
     ...SOCIALS.filter((s) => s.href.startsWith('http') || s.href.startsWith('mailto:')).map((s) => ({
@@ -40,14 +40,15 @@ const items: QuickItem[] = [
     <div class="qj-shell">
         <div class="qj-head">
             <h2 id="quick-jump-title" class="sr-only">Quick jump</h2>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="qj-icon">
+            <span class="qj-noscript-title no-js-only" aria-hidden="true">Quick jump</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="qj-icon js-only">
                 <circle cx="11" cy="11" r="8"></circle>
                 <path d="m21 21-4.3-4.3"></path>
             </svg>
             <input
                 type="search"
                 id="quick-jump-input"
-                class="qj-input"
+                class="qj-input js-only"
                 placeholder="Jump to a page, blog post, or link..."
                 autocomplete="off"
                 aria-label="Filter pages and posts"
@@ -84,7 +85,7 @@ const items: QuickItem[] = [
 
         <p class="qj-empty" id="quick-jump-empty" hidden>No matching pages or posts.</p>
 
-        <footer class="qj-foot">
+        <footer class="qj-foot js-only">
             <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
             <span><kbd>↵</kbd> open</span>
         </footer>
@@ -196,6 +197,14 @@ const items: QuickItem[] = [
     .qj-icon {
         color: var(--text-muted);
         flex-shrink: 0;
+    }
+
+    .qj-noscript-title {
+        flex: 1;
+        font-family: var(--font-heading);
+        font-size: 0.94rem;
+        font-weight: 650;
+        color: var(--text-primary);
     }
 
     .qj-input {
