@@ -14,18 +14,20 @@ const tagEntries = allTags.map((tag) => ({ tag, id: safeTagId(tag) }));
 
 const tagFilterCss = [
     [
-        '#blog-page:not(:has(.tag-target:target)) .tag-chip[data-tag="all"]',
-        ...tagEntries.map(({ id }) => `#blog-page:has(#${id}:target) .tag-chip[data-tag="${id}"]`),
+        '#blog-page:not([data-js-filter]):not(:has(.tag-target:target)) .tag-chip[data-tag="all"]',
+        '#blog-page[data-js-filter] .tag-chip[aria-current="page"]',
+        ...tagEntries.map(({ id }) => `#blog-page:not([data-js-filter]):has(#${id}:target) .tag-chip[data-tag="${id}"]`),
     ].join(',\n') + ' {\n    color: var(--accent);\n    background: transparent;\n    font-weight: 600;\n}',
     [
-        '#blog-page:not(:has(.tag-target:target)) .tag-chip[data-tag="all"] .tag-bg',
-        ...tagEntries.map(({ id }) => `#blog-page:has(#${id}:target) .tag-chip[data-tag="${id}"] .tag-bg`),
+        '#blog-page:not([data-js-filter]):not(:has(.tag-target:target)) .tag-chip[data-tag="all"] .tag-bg',
+        '#blog-page[data-js-filter] .tag-chip[aria-current="page"] .tag-bg',
+        ...tagEntries.map(({ id }) => `#blog-page:not([data-js-filter]):has(#${id}:target) .tag-chip[data-tag="${id}"] .tag-bg`),
     ].join(',\n') + ' {\n    opacity: 1;\n    view-transition-name: active-tag-bg;\n}',
     tagEntries
-        .map(({ id }) => `#blog-page:has(#${id}:target) [data-post-item]:not([data-tags~="${id}"])`)
+        .map(({ id }) => `#blog-page:not([data-js-filter]):has(#${id}:target) [data-post-item]:not([data-tags~="${id}"])`)
         .join(',\n') + ' {\n    display: none;\n}',
     tagEntries
-        .map(({ id }) => `#blog-page:has(#${id}:target) .year-group:not(:has([data-tags~="${id}"]))`)
+        .map(({ id }) => `#blog-page:not([data-js-filter]):has(#${id}:target) .year-group:not(:has([data-tags~="${id}"]))`)
         .join(',\n') + ' {\n    display: none;\n}',
 ].join('\n\n');
 
@@ -46,7 +48,6 @@ const formatShortDate = (date: Date) =>
 <style is:inline set:html={tagFilterCss} />
 
 <div id="blog-page" class="shell blog-index">
-    <span id="all" hidden aria-hidden="true"></span>
     {tagEntries.map(({ id }) => <span id={id} class="tag-target" hidden aria-hidden="true"></span>)}
 
     <header class="blog-header">
@@ -86,7 +87,7 @@ const formatShortDate = (date: Date) =>
         </div>
 
         <nav class="tag-bar" aria-label="Filter by topic">
-            <a href="#all" class="tag-chip" data-tag="all">
+            <a href="/blog" class="tag-chip" data-tag="all">
                 <span class="tag-bg" aria-hidden="true"></span>
                 <span class="tag-label">All</span>
             </a>
@@ -158,6 +159,7 @@ const formatShortDate = (date: Date) =>
 </div>
 
 <script>
+    const blogPage = document.getElementById('blog-page');
     const searchInput = document.getElementById('blog-search') as HTMLInputElement | null;
     const countOutput = document.getElementById('blog-count');
     const archiveRoot = document.getElementById('blog-archive');
@@ -166,6 +168,7 @@ const formatShortDate = (date: Date) =>
     const digitCols = Array.from(document.querySelectorAll<HTMLElement>('[data-digit-col]'));
 
     if (archiveRoot) {
+        if (blogPage) blogPage.dataset.jsFilter = 'true';
         const items = Array.from(archiveRoot.querySelectorAll<HTMLLIElement>('[data-post-item]'));
         const yearGroups = Array.from(archiveRoot.querySelectorAll<HTMLElement>('[data-year-group]'));
         const highlightTargets = Array.from(archiveRoot.querySelectorAll<HTMLElement>('[data-highlight-target]'));
@@ -374,31 +377,39 @@ const formatShortDate = (date: Date) =>
                     event.ctrlKey ||
                     event.shiftKey ||
                     event.altKey ||
-                    event.button !== 0 ||
-                    reducedMotion.matches ||
-                    typeof document.startViewTransition !== 'function'
+                    event.button !== 0
                 ) {
                     return;
                 }
 
-                const href = chip.getAttribute('href');
-                if (!href || !href.startsWith('#')) return;
-                const nextTag = href === '#all' ? '' : href.slice(1).toLowerCase();
-                if (nextTag === getActiveTag()) {
+                const nextTag = chip.dataset.tag === 'all' ? '' : (chip.dataset.tag ?? '');
+                const nextUrl = nextTag ? `#${nextTag}` : `${window.location.pathname}${window.location.search}`;
+                const alreadyAtUrl = nextTag
+                    ? window.location.hash.toLowerCase() === `#${nextTag}`
+                    : !window.location.hash;
+
+                if (nextTag === getActiveTag() && alreadyAtUrl) {
                     event.preventDefault();
                     return;
                 }
 
                 event.preventDefault();
-                document.startViewTransition(() => {
-                    window.location.hash = href;
+                const applyTag = () => {
+                    history.pushState(null, '', nextUrl);
                     updateSearch();
-                });
+                };
+
+                if (!reducedMotion.matches && typeof document.startViewTransition === 'function') {
+                    document.startViewTransition(applyTag);
+                } else {
+                    applyTag();
+                }
             });
         }
 
         searchInput?.addEventListener('input', updateSearch);
         window.addEventListener('hashchange', updateSearch);
+        window.addEventListener('popstate', updateSearch);
         window.addEventListener('pageshow', updateSearch);
         updateSearch();
     }
