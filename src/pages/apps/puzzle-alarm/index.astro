@@ -103,14 +103,13 @@ const screenshots = [
         <section class="signup-surface" id="early-access" aria-labelledby="signup-heading">
             <h2 id="signup-heading" class="signup-title">Early access</h2>
             <p class="signup-copy">
-                Google Play requires 12 closed testers before a public release. Enter your Google Play email to join
-                the test track.
+                Want to try Puzzle Alarm early? Google Play needs a few testers before launch. Leave your email and I'll
+                send you an invite.
             </p>
 
             <form class="signup-form" id="pa-signup-form" novalidate>
                 <div class="field">
-                    <label for="tester-email" class="field-label">Google Play email</label>
-                    <span id="tester-email-hint" class="field-hint">Format: you@example.com</span>
+                    <label for="tester-email" class="field-label">Google Play account email</label>
                     <div class="field-row">
                         <input
                             type="email"
@@ -120,7 +119,6 @@ const screenshots = [
                             autocomplete="email"
                             inputmode="email"
                             placeholder="you@example.com"
-                            aria-describedby="tester-email-hint"
                             aria-invalid="false"
                             data-error="tester-email-error"
                             class="field-input"
@@ -428,7 +426,7 @@ const screenshots = [
         --demo-tone: var(--color-peach);
         padding: 1.15rem 1.25rem;
         border-radius: var(--radius-md);
-        background: color-mix(in oklch, var(--demo-tone) 10%, var(--surface-base));
+        background: color-mix(in oklch, var(--demo-tone) 12%, transparent);
         border: 1.5px dashed color-mix(in oklch, var(--demo-tone) 60%, transparent);
         display: grid;
         gap: 0.65rem;
@@ -463,12 +461,6 @@ const screenshots = [
         color: var(--text-primary);
     }
 
-    .field-hint {
-        font-family: var(--font-mono);
-        font-size: 0.74rem;
-        color: var(--text-muted);
-    }
-
     .field-row {
         display: flex;
         flex-wrap: wrap;
@@ -494,7 +486,7 @@ const screenshots = [
 
         &:is(:user-invalid, .is-invalid-fallback) {
             border-color: var(--color-red);
-            background: color-mix(in oklch, var(--color-red) 7%, var(--surface-paper));
+            background: color-mix(in oklab, var(--color-red) 7%, var(--surface-paper));
         }
 
         &:user-valid {
