@@ -1,0 +1,19 @@
+---
+import { SITE } from '../../../data/site';
+
+const target = '/apps/loggo';
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Moved to /apps/loggo · {SITE.name}</title>
+        <meta http-equiv="refresh" content={`0; url=${target}`} />
+        <link rel="canonical" href={`${SITE.url}${target}`} />
+        <meta name="robots" content="noindex" />
+    </head>
+    <body>
+        <p>Loggo has moved to <a href={target}>{target}</a>.</p>
+    </body>
+</html>

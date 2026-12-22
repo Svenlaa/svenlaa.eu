@@ -6,7 +6,7 @@ import puzzleHome from '../../assets/puzzle-alarm/home.png';
 import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
 ---
 
-<BaseLayout title="Apps" description="Android apps built by Sven Lammertink.">
+<BaseLayout title="Apps" description="Android and web apps built by Sven Lammertink.">
     <div class="shell apps-page">
         <header class="apps-header">
             <h1 class="apps-title"><span class="vt-inline" style="view-transition-name: vt-apps">Apps</span></h1>
@@ -24,9 +24,27 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
                             class="app-icon"
                             style="view-transition-name: vt-puzzle-alarm-icon"
                         />
-                        <h2 class="app-name">
-                            <span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span>
-                        </h2>
+                        <div class="app-heading">
+                            <h2 class="app-name">
+                                <span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span>
+                            </h2>
+                            <span class="app-platform app-platform--android" title="Android">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                                    <path
+                                        d="M7.5 9.8 5.6 6.5M16.5 9.8l1.9-3.3"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                    />
+                                    <path
+                                        fill="currentColor"
+                                        fill-rule="evenodd"
+                                        d="M2 18a10 10 0 0 1 20 0H2Zm6.2-5.15a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Zm7.6 0a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Z"
+                                    />
+                                </svg>
+                                <span class="sr-only">Android</span>
+                            </span>
+                        </div>
                     </a>
 
                     <p class="app-desc">
@@ -54,6 +72,80 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
                             sizes="(max-width: 640px) 44vw, 150px"
                         />
                     </figure>
+                </a>
+            </article>
+
+            <article class="app-row">
+                <div class="app-row-main">
+                    <a href="/apps/loggo" class="app-identity do-not-prerender">
+                        <span
+                            class="app-icon app-icon--loggo"
+                            style="view-transition-name: vt-loggo-icon"
+                            aria-hidden="true"
+                        >
+                            <svg viewBox="0 0 52 52" width="52" height="52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="52" height="52" rx="12" fill="var(--loggo-icon-bg)" />
+                                <rect x="9" y="13" width="34" height="26" rx="5" stroke="var(--loggo-icon-stroke)" stroke-width="2.2" />
+                                <circle cx="17" cy="22" r="4.5" fill="var(--color-blue)" />
+                                <path d="M15 22.1L16.4 23.5L19.2 20.5" stroke="var(--loggo-icon-check)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                <rect x="24.5" y="20" width="13.5" height="3.2" rx="1.6" fill="var(--loggo-icon-text)" />
+                                <rect x="13" y="29.5" width="22" height="2.8" rx="1.4" fill="var(--loggo-icon-muted)" />
+                            </svg>
+                        </span>
+                        <div class="app-heading">
+                            <h2 class="app-name">
+                                <span class="vt-inline" style="view-transition-name: vt-loggo">Loggo</span>
+                            </h2>
+                            <span class="app-platform app-platform--web" title="Web app">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    width="18"
+                                    height="18"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="12" cy="12" r="9.5" />
+                                    <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+                                    <path d="M2.5 12h19" />
+                                </svg>
+                                <span class="sr-only">Web app</span>
+                            </span>
+                        </div>
+                    </a>
+
+                    <p class="app-desc">
+                        A federated micro-status web app in the <strong>Logiverse</strong> (an instance of TodePond's
+                        Login). Sign in to post a status, trade sparkly GIFs, and check the live feed across instances.
+                    </p>
+
+                    <a href="/apps/loggo" class="app-link-primary do-not-prerender">Open web app →</a>
+                </div>
+
+                <a href="/apps/loggo" class="app-preview-window do-not-prerender" aria-label="Open Loggo web app">
+                    <div class="window-chrome" aria-hidden="true">
+                        <span class="window-url">svenlaa.eu/apps/loggo</span>
+                        <span class="window-close">×</span>
+                    </div>
+                    <div class="window-body" aria-hidden="true">
+                        <div class="loggo-mock-header">
+                            <span class="loggo-mock-title">Feed</span>
+                            <span class="loggo-mock-refresh">Refreshing...</span>
+                        </div>
+                        <div class="loggo-mock-post">
+                            <span class="loggo-mock-check">✓</span>
+                            <span class="loggo-mock-user loggo-mock-user--green">Svenlaa@svenlaa.com</span>
+                            <span class="loggo-mock-text">thank you for adding gifs 🙂</span>
+                        </div>
+                        <div class="loggo-mock-post">
+                            <span class="loggo-mock-check">✓</span>
+                            <span class="loggo-mock-user loggo-mock-user--tode">TodePond@todepond.com</span>
+                            <span class="loggo-mock-text">please add gifs</span>
+                        </div>
+                    </div>
                 </a>
             </article>
         </section>
@@ -90,7 +182,11 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
         gap: 1.75rem;
         align-items: center;
         padding-block: 1.75rem;
-        border-block: 1px solid var(--border-subtle);
+        border-block-end: 1px solid var(--border-subtle);
+
+        &:first-child {
+            padding-block-start: 0;
+        }
     }
 
     @media (width < 640px) {
@@ -138,6 +234,50 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
         line-height: 1.2;
         letter-spacing: -0.025em;
         transition: color 0.15s ease;
+    }
+
+    .app-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 0.5rem;
+    }
+
+    .app-platform {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        & svg {
+            width: 1.15rem;
+            height: 1.15rem;
+            display: block;
+        }
+    }
+
+    .app-platform--android {
+        color: var(--color-green);
+    }
+
+    .app-platform--web {
+        color: var(--color-blue);
+    }
+
+    .app-icon--loggo {
+        --loggo-icon-bg: var(--surface-crust);
+        --loggo-icon-stroke: var(--border-strong);
+        --loggo-icon-check: var(--surface-base);
+        --loggo-icon-text: var(--text-primary);
+        --loggo-icon-muted: var(--text-muted);
+        display: block;
+        overflow: hidden;
+
+        & svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
     }
 
     .app-desc {
@@ -213,6 +353,130 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
         transform: translateX(-0.15rem) translateY(0.05rem) rotate(5deg);
     }
 
+    .app-preview-window {
+        display: grid;
+        border-radius: 0.95rem;
+        overflow: hidden;
+        border: 1.5px solid var(--border-strong);
+        background: var(--surface-base);
+        box-shadow: var(--shadow-md);
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
+
+        &:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+    }
+
+    .window-chrome {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.42rem 0.6rem;
+        background: var(--surface-mantle);
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .window-url {
+        flex: 1;
+        min-width: 0;
+        padding: 0.16rem 0.5rem;
+        border-radius: 999px;
+        background: var(--surface-base);
+        border: 1px solid var(--border-subtle);
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        color: var(--text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .window-close {
+        display: inline-grid;
+        place-items: center;
+        width: 1.15rem;
+        height: 1.15rem;
+        border-radius: 999px;
+        background: var(--surface-0);
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+
+    .window-body {
+        display: grid;
+        gap: 0.55rem;
+        padding: 0.8rem 0.9rem 0.9rem;
+        font-family: var(--font-sans);
+    }
+
+    .loggo-mock-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .loggo-mock-title {
+        font-family: var(--font-heading);
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .loggo-mock-refresh {
+        font-size: 0.64rem;
+        color: var(--color-mauve);
+    }
+
+    .loggo-mock-post {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.12rem 0.3rem;
+        font-size: 0.72rem;
+        line-height: 1.4;
+    }
+
+    .loggo-mock-check {
+        display: inline-grid;
+        place-items: center;
+        width: 0.85rem;
+        height: 0.85rem;
+        border-radius: 999px;
+        background: var(--color-blue);
+        color: var(--surface-base);
+        font-size: 0.54rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .loggo-mock-user {
+        font-weight: 700;
+    }
+
+    .loggo-mock-user--green {
+        font-family: var(--font-mono);
+        background: linear-gradient(to right, var(--color-yellow), var(--color-green) 200%);
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .loggo-mock-user--tode {
+        color: var(--color-green);
+    }
+
+    .loggo-mock-text {
+        width: 100%;
+        color: var(--text-secondary);
+        font-size: 0.74rem;
+    }
+
     @media (width < 640px) {
         .app-screens {
             justify-content: center;
@@ -223,8 +487,13 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .app-screen {
+        .app-screen,
+        .app-preview-window {
             transition: none;
+        }
+
+        .app-preview-window:hover {
+            transform: none;
         }
 
         .app-screens:hover .app-screen--left {
