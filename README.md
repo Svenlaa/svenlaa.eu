@@ -31,6 +31,14 @@ redir @trailingSlash {re.slash.1} 308
 
 try_files {path}.html {path} {path}/index.html
 file_server
+
+handle_errors {
+    @404 expression {err.status_code} == 404
+    handle @404 {
+        rewrite * /404.html
+        file_server
+    }
+}
 ```
 
 ### Optional: Proxying teal.fm ATProto requests through Caddy
