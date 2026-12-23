@@ -700,9 +700,10 @@
 
         [popover].anchored-popover--up {
             inset: auto;
-            margin: 0 0 0.5rem 0;
-            position-area: block-start span-inline-end;
-            position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+            margin-block: 0 0.5rem;
+            margin-inline: 1rem;
+            position-area: block-start;
+            position-try-fallbacks: flip-block;
         }
     }
 }
