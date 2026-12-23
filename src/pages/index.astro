@@ -607,17 +607,19 @@ const getTanukiShade = (ch: string) =>
             }
 
             &:hover .egg-eq span {
-                animation: egg-eq 0.75s ease-in-out infinite alternate;
+                animation: egg-eq 0.62s ease-in-out infinite alternate;
+            }
+
+            &:hover .egg-eq span:nth-child(1) {
+                animation-delay: -0.14s;
             }
 
             &:hover .egg-eq span:nth-child(2) {
-                animation-delay: -0.35s;
-                animation-duration: 0.6s;
+                animation-delay: -0.55s;
             }
 
             &:hover .egg-eq span:nth-child(3) {
-                animation-delay: -0.15s;
-                animation-duration: 0.85s;
+                animation-delay: -0.97s;
             }
 
             &[data-egg='signal']:hover .egg-signal-arrow {
@@ -646,10 +648,10 @@ const getTanukiShade = (ch: string) =>
 
     @keyframes egg-eq {
         from {
-            transform: scaleY(0.28);
+            transform: scaleY(var(--eq-min, 0.26));
         }
         to {
-            transform: scaleY(1);
+            transform: scaleY(var(--eq-max, 1));
         }
     }
 
@@ -740,14 +742,20 @@ const getTanukiShade = (ch: string) =>
             transform-origin: bottom;
 
             &:nth-child(1) {
+                --eq-min: 0.26;
+                --eq-max: 0.94;
                 transform: scaleY(0.45);
             }
 
             &:nth-child(2) {
+                --eq-min: 0.3;
+                --eq-max: 1;
                 transform: scaleY(1);
             }
 
             &:nth-child(3) {
+                --eq-min: 0.24;
+                --eq-max: 0.86;
                 transform: scaleY(0.68);
             }
         }
