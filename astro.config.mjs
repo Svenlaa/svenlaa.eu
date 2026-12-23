@@ -5,7 +5,12 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
     site: 'https://svenlaa.eu',
     trailingSlash: 'never',
-    integrations: [mdx(), sitemap()],
+    integrations: [
+        mdx(),
+        sitemap({
+            filter: (page) => !page.endsWith('/apps/puzzle-alarm/thanks'),
+        }),
+    ],
     build: {
         format: 'file',
     },

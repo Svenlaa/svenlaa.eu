@@ -8,6 +8,8 @@ import imgSuguru from '../../../assets/puzzle-alarm/suguru.png';
 import imgSudoku from '../../../assets/puzzle-alarm/mini-sudoku.png';
 import imgEditor from '../../../assets/puzzle-alarm/editor.png';
 
+const EARLY_ACCESS_URL = 'https://api.svenlaa.com/puzzle-alarm/early-access';
+
 const screenshots = [
     {
         src: imgHome,
@@ -109,7 +111,6 @@ const screenshots = [
             <p class="sr-only" role="status" aria-live="polite" id="pa-shelf-status"></p>
         </section>
 
-        <!-- Early Access Signup (color-coded mockup surface until /api endpoint exists) -->
         <section class="signup-surface" id="early-access" aria-labelledby="signup-heading">
             <h2 id="signup-heading" class="signup-title">Early access</h2>
             <p class="signup-copy">
@@ -117,7 +118,17 @@ const screenshots = [
                 send you an invite.
             </p>
 
-            <form class="signup-form" id="pa-signup-form" novalidate>
+            <form
+                class="signup-form"
+                id="pa-signup-form"
+                action={EARLY_ACCESS_URL}
+                method="POST"
+                aria-labelledby="signup-heading"
+            >
+                <div class="hp-field" aria-hidden="true">
+                    <label for="tester-website">Website</label>
+                    <input type="text" id="tester-website" name="website" tabindex="-1" autocomplete="off" />
+                </div>
                 <div class="field">
                     <label for="tester-email" class="field-label">Google Play account email</label>
                     <div class="field-row">
@@ -126,17 +137,22 @@ const screenshots = [
                             id="tester-email"
                             name="email"
                             required
+                            maxlength="254"
                             autocomplete="email"
                             inputmode="email"
+                            autocorrect="off"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            enterkeyhint="send"
                             placeholder="you@example.com"
                             aria-invalid="false"
                             data-error="tester-email-error"
                             class="field-input"
                         />
-                        <button type="submit" class="btn btn--primary">Join test</button>
+                        <button type="submit" class="btn btn--primary" id="pa-signup-submit">Join test</button>
                     </div>
                     <p id="tester-email-error" class="field-error">
-                        Enter a valid email address in the format you@example.com.
+                        Please enter a valid email address in the format you@example.com.
                     </p>
                 </div>
                 <p id="signup-status" class="signup-status" role="status" aria-live="polite" hidden></p>
@@ -295,13 +311,27 @@ const screenshots = [
         syncButtons();
     }
 
-    // 2. Email signup form with :user-invalid + ARIA sync (UI mockup)
+    // 2. Progressively enhanced email signup form with :user-invalid + ARIA sync
     const form = document.getElementById('pa-signup-form') as HTMLFormElement | null;
     const emailInput = document.getElementById('tester-email') as HTMLInputElement | null;
+    const honeypotInput = document.getElementById('tester-website') as HTMLInputElement | null;
+    const submitBtn = document.getElementById('pa-signup-submit') as HTMLButtonElement | null;
     const statusEl = document.getElementById('signup-status');
 
     if (form && emailInput && statusEl) {
+        // Defer to custom validation only when JS is active; no-JS falls back to native validation + POST
+        form.noValidate = true;
+
+        const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+        let hasInteracted = false;
         let hasBlurred = false;
+        let errorAnnounced = false;
+        let announceTimer = 0;
+
+        const errorAnnouncer = document.createElement('div');
+        errorAnnouncer.setAttribute('aria-live', 'polite');
+        errorAnnouncer.className = 'sr-only';
+        document.body.append(errorAnnouncer);
 
         const linkError = (shown: boolean) => {
             const errorId = emailInput.dataset.error;
@@ -314,44 +344,113 @@ const screenshots = [
             else emailInput.removeAttribute('aria-describedby');
         };
 
-        const syncState = (forceCheck = false) => {
-            const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+        const announceFieldError = () => {
+            const errorEl = emailInput.dataset.error ? document.getElementById(emailInput.dataset.error) : null;
+            if (!errorEl) return;
+            const label = emailInput.labels?.[0]?.textContent?.trim();
+            window.clearTimeout(announceTimer);
+            errorAnnouncer.textContent = '';
+            announceTimer = window.setTimeout(() => {
+                errorAnnouncer.textContent = label ? `${label}: ${errorEl.textContent?.trim()}` : errorEl.textContent?.trim() || '';
+            }, 500);
+        };
+
+        const syncState = (options: { forceCheck?: boolean; announce?: boolean } = {}) => {
+            const { forceCheck = false, announce = false } = options;
             const invalid = supportsUserInvalid
                 ? emailInput.matches(':user-invalid') || (forceCheck && !emailInput.validity.valid)
-                : (hasBlurred || forceCheck) && !emailInput.validity.valid;
+                : (hasInteracted && hasBlurred && !emailInput.validity.valid) || (forceCheck && !emailInput.validity.valid);
 
             emailInput.classList.toggle('is-invalid-fallback', invalid);
             emailInput.setAttribute('aria-invalid', invalid ? 'true' : 'false');
             linkError(invalid);
+
+            if (invalid) {
+                if (announce && !errorAnnounced) {
+                    announceFieldError();
+                    errorAnnounced = true;
+                }
+            } else {
+                errorAnnounced = false;
+                window.clearTimeout(announceTimer);
+                errorAnnouncer.textContent = '';
+            }
         };
 
         emailInput.addEventListener('blur', () => {
             hasBlurred = true;
-            syncState();
+            if (hasInteracted) syncState({ announce: true });
         });
 
         emailInput.addEventListener('input', () => {
+            hasInteracted = true;
             if (hasBlurred || emailInput.getAttribute('aria-invalid') === 'true') {
                 syncState();
             }
             statusEl.hidden = true;
         });
 
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
+            hasInteracted = true;
             hasBlurred = true;
+
             if (!emailInput.checkValidity()) {
-                syncState(true);
+                errorAnnounced = true;
+                syncState({ forceCheck: true });
                 emailInput.focus();
                 return;
             }
-            syncState(false);
-            statusEl.textContent = `Queued ${emailInput.value.trim()} - ready for backend wiring.`;
-            statusEl.hidden = false;
-            form.reset();
-            hasBlurred = false;
-            emailInput.setAttribute('aria-invalid', 'false');
-            linkError(false);
+
+            const email = emailInput.value.trim();
+            const website = honeypotInput?.value ?? '';
+            syncState();
+
+            const defaultLabel = submitBtn?.textContent || 'Join test';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Joining…';
+            }
+            form.setAttribute('aria-busy', 'true');
+            statusEl.hidden = true;
+
+            try {
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                    },
+                    body: JSON.stringify({ email, website }),
+                });
+
+                const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+                if (!res.ok) {
+                    throw new Error(data?.error || 'Could not save your email. Please try again.');
+                }
+
+                statusEl.dataset.state = 'success';
+                statusEl.textContent = `Thanks! ${email} is on the early access list.`;
+                statusEl.hidden = false;
+                form.reset();
+                hasInteracted = false;
+                hasBlurred = false;
+                errorAnnounced = false;
+                emailInput.classList.remove('is-invalid-fallback');
+                emailInput.setAttribute('aria-invalid', 'false');
+                linkError(false);
+            } catch (err) {
+                statusEl.dataset.state = 'error';
+                statusEl.textContent =
+                    err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+                statusEl.hidden = false;
+            } finally {
+                form.removeAttribute('aria-busy');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = defaultLabel;
+                }
+            }
         });
     }
 </script>
@@ -587,15 +686,25 @@ const screenshots = [
         }
     }
 
-    /* Color-coded mockup surface (Catppuccin Peach/Yellow tint + dashed border) */
     .signup-surface {
-        --demo-tone: var(--color-peach);
         padding: 1.15rem 1.25rem;
         border-radius: var(--radius-md);
-        background: color-mix(in oklch, var(--demo-tone) 12%, transparent);
-        border: 1.5px dashed color-mix(in oklch, var(--demo-tone) 60%, transparent);
+        background: var(--surface-paper);
+        border: 1px solid var(--border-subtle);
         display: grid;
         gap: 0.65rem;
+    }
+
+    .hp-field {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
     }
 
     .signup-title {
@@ -632,6 +741,15 @@ const screenshots = [
         flex-wrap: wrap;
         gap: 0.5rem;
         margin-top: 0.15rem;
+
+        & .btn {
+            min-block-size: 48px;
+        }
+
+        & .btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
     }
 
     @media (width < 460px) {
@@ -643,16 +761,17 @@ const screenshots = [
     .field-input {
         flex: 1 1 14rem;
         min-width: 0;
-        padding: 0.5rem 0.75rem;
+        min-block-size: 48px;
+        padding: 0.55rem 0.75rem;
         border-radius: var(--radius-sm);
         border: 1px solid var(--border-strong);
-        background: var(--surface-paper);
-        font-size: 0.95rem;
+        background: var(--surface-base);
+        font-size: max(1rem, 1em);
         transition: border-color 0.15s ease, background-color 0.15s ease;
 
         &:is(:user-invalid, .is-invalid-fallback) {
             border-color: var(--color-red);
-            background: color-mix(in oklab, var(--color-red) 7%, var(--surface-paper));
+            background: color-mix(in oklab, var(--color-red) 7%, var(--surface-base));
         }
 
         &:user-valid {
@@ -675,5 +794,9 @@ const screenshots = [
         margin: 0.25rem 0 0;
         font-size: 0.84rem;
         color: var(--color-green);
+
+        &[data-state='error'] {
+            color: var(--color-red);
+        }
     }
 </style>
