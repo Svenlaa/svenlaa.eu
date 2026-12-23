@@ -188,16 +188,52 @@ document.querySelectorAll<HTMLDialogElement>('dialog[closedby="any"]').forEach((
     });
 });
 
-// 5. Scroll progress bar fallback for browsers without animation-timeline: scroll()
+// 5. Scroll progress bar: hide when article fits in viewport + JS fallback for browsers without view-timeline
 const progressEl = document.querySelector<HTMLElement>('.scroll-progress');
-if (progressEl && !window.CSS?.supports?.('animation-timeline', 'scroll()')) {
-    const updateProgress = () => {
-        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-        const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-        progressEl.style.transform = `scaleX(${ratio})`;
+if (progressEl) {
+    const readingTarget = document.querySelector<HTMLElement>('[data-reading-target]');
+    const hasScopedCssTimeline =
+        Boolean(window.CSS?.supports?.('animation-timeline', 'view()')) &&
+        Boolean(window.CSS?.supports?.('timeline-scope', '--article-progress'));
+
+    const updateShortState = () => {
+        if (!readingTarget) return;
+        const rect = readingTarget.getBoundingClientRect();
+        const fitsInViewport = rect.height <= window.innerHeight;
+        progressEl.dataset.short = fitsInViewport ? 'true' : 'false';
     };
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    updateProgress();
+
+    if (readingTarget) {
+        updateShortState();
+        window.addEventListener('resize', updateShortState, { passive: true });
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateShortState).observe(readingTarget);
+        }
+    }
+
+    const needsJsFallback = readingTarget
+        ? !hasScopedCssTimeline
+        : !window.CSS?.supports?.('animation-timeline', 'scroll()');
+
+    if (needsJsFallback) {
+        const updateProgress = () => {
+            if (readingTarget) {
+                const rect = readingTarget.getBoundingClientRect();
+                const start = rect.top + window.scrollY;
+                const end = start + rect.height - window.innerHeight;
+                const scrollable = end - start;
+                const ratio = scrollable > 0 ? Math.min(1, Math.max(0, (window.scrollY - start) / scrollable)) : 0;
+                progressEl.style.transform = `scaleX(${ratio})`;
+            } else {
+                const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+                const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+                progressEl.style.transform = `scaleX(${ratio})`;
+            }
+        };
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress, { passive: true });
+        updateProgress();
+    }
 }
 
 // 6. Copy-to-clipboard buttons (Async Clipboard API with non-HTTPS fallback)

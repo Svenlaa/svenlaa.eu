@@ -845,6 +845,10 @@
         transform: scaleX(0);
         z-index: 60;
         pointer-events: none;
+
+        &[data-short='true'] {
+            display: none;
+        }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -859,8 +863,24 @@
             }
 
             .scroll-progress {
-                animation: grow-scroll-progress auto linear;
+                animation: grow-scroll-progress auto linear both;
                 animation-timeline: scroll(root block);
+            }
+        }
+
+        @supports (animation-timeline: view()) and (timeline-scope: --article-progress) {
+            body:has([data-reading-target]) {
+                timeline-scope: --article-progress;
+
+                & [data-reading-target] {
+                    view-timeline: --article-progress block;
+                }
+
+                & .scroll-progress {
+                    animation: grow-scroll-progress auto linear both;
+                    animation-timeline: --article-progress;
+                    animation-range: contain 0% contain 100%;
+                }
             }
         }
 

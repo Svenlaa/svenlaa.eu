@@ -53,38 +53,40 @@ const standardDocumentUri = post.data.standardRkey
     standardDocumentUri={standardDocumentUri}
 >
     <article class="shell--narrow article">
-        <header class="article-header">
-            <nav class="breadcrumb" aria-label="Breadcrumb">
-                <a href="/blog" class="back-link">
-                    <span aria-hidden="true">←</span> <span class="vt-inline" style="view-transition-name: vt-blog">Blog</span>
-                </a>
-            </nav>
+        <div class="article-reading" data-reading-target>
+            <header class="article-header">
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <a href="/blog" class="back-link">
+                        <span aria-hidden="true">←</span> <span class="vt-inline" style="view-transition-name: vt-blog">Blog</span>
+                    </a>
+                </nav>
 
-            <h1 class="article-title">
-                <span class="vt-inline" style={`view-transition-name: post-title-${post.id}; view-transition-class: post-title`}>{post.data.title}</span>
-            </h1>
+                <h1 class="article-title">
+                    <span class="vt-inline" style={`view-transition-name: post-title-${post.id}; view-transition-class: post-title`}>{post.data.title}</span>
+                </h1>
 
-            <div class="article-meta">
-                <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
-                {
-                    post.data.tags.length > 0 && (
-                        <>
-                            <span aria-hidden="true">·</span>
-                            <div class="article-tags">
-                                {post.data.tags.map((tag) => (
-                                    <a href={`/blog#${encodeURIComponent(tag.toLowerCase().replace(/[^a-z0-9_-]/g, '-'))}`} class="pill">
-                                        #{tag}
-                                    </a>
-                                ))}
-                            </div>
-                        </>
-                    )
-                }
+                <div class="article-meta">
+                    <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+                    {
+                        post.data.tags.length > 0 && (
+                            <>
+                                <span aria-hidden="true">·</span>
+                                <div class="article-tags">
+                                    {post.data.tags.map((tag) => (
+                                        <a href={`/blog#${encodeURIComponent(tag.toLowerCase().replace(/[^a-z0-9_-]/g, '-'))}`} class="pill">
+                                            #{tag}
+                                        </a>
+                                    ))}
+                                </div>
+                            </>
+                        )
+                    }
+                </div>
+            </header>
+
+            <div class="prose">
+                <Content />
             </div>
-        </header>
-
-        <div class="prose">
-            <Content />
         </div>
 
         {post.data.bskyPost && <BlueskyComments bskyPost={post.data.bskyPost} />}
@@ -114,6 +116,12 @@ const standardDocumentUri = post.data.standardRkey
     .article {
         display: grid;
         gap: 2.25rem;
+    }
+
+    .article-reading {
+        display: grid;
+        gap: 2.25rem;
+        min-width: 0;
     }
 
     .article-header {
