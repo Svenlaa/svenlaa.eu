@@ -8,7 +8,16 @@ export default defineConfig({
     integrations: [
         mdx(),
         sitemap({
-            filter: (page) => !page.endsWith('/apps/puzzle-alarm/thanks'),
+            filter: (page) => {
+                const { pathname } = new URL(page);
+                return (
+                    pathname !== '/apps/puzzle-alarm/thanks' &&
+                    pathname !== '/feed' &&
+                    pathname !== '/bloggo' &&
+                    !pathname.startsWith('/bloggo/') &&
+                    !pathname.startsWith('/playground/')
+                );
+            },
         }),
     ],
     build: {
