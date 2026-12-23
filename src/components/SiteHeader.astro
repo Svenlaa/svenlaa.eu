@@ -43,22 +43,6 @@ function isActive(href: string): boolean {
                 })
             }
         </nav>
-
-        <div class="header-actions">
-            <button
-                type="button"
-                class="icon-btn"
-                commandfor="quick-jump"
-                command="show-modal"
-                aria-label="Search site"
-                title="Search (Ctrl/⌘ + K)"
-            >
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7.5"></circle>
-                    <path d="m20 20-3.8-3.8"></path>
-                </svg>
-            </button>
-        </div>
     </div>
 </header>
 
@@ -74,15 +58,14 @@ function isActive(href: string): boolean {
     }
 
     .header-inner {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
+        display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 0.75rem;
         min-block-size: 3.75rem;
     }
 
     .brand {
-        justify-self: start;
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
@@ -110,7 +93,6 @@ function isActive(href: string): boolean {
     .site-nav {
         position: relative;
         isolation: isolate;
-        justify-self: center;
         display: flex;
         align-items: center;
         gap: 0;
@@ -238,34 +220,6 @@ function isActive(href: string): boolean {
         }
     }
 
-    .header-actions {
-        justify-self: end;
-        display: flex;
-        align-items: center;
-        gap: 0.2rem;
-    }
-
-    .icon-btn {
-        display: grid;
-        place-items: center;
-        inline-size: 2rem;
-        block-size: 2rem;
-        padding: 0;
-        border-radius: var(--radius-sm);
-        border: none;
-        background: transparent;
-        color: var(--text-secondary);
-        cursor: pointer;
-        transition:
-            color 0.16s ease,
-            background-color 0.16s ease;
-
-        &:hover {
-            color: var(--text-primary);
-            background: var(--surface-mantle);
-        }
-    }
-
     @media (width < 540px) {
         .header-inner {
             gap: 0.4rem;
@@ -283,13 +237,6 @@ function isActive(href: string): boolean {
         .nav-link {
             padding: 0.3rem 0.55rem;
             font-size: 0.84rem;
-        }
-    }
-
-    @media (width < 360px) {
-        .header-inner {
-            display: flex;
-            justify-content: space-between;
         }
     }
 </style>
