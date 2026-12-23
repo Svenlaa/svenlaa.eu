@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlueskyComments from '../../components/BlueskyComments.astro';
 import { SITE } from '../../data/site';
 import { getPostExcerpt } from '../../lib/excerpt';
+import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '../../lib/og';
 
 export async function getStaticPaths() {
     const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -30,6 +31,7 @@ const formattedDate = new Intl.DateTimeFormat('en-GB', {
 }).format(post.data.pubDate);
 
 const postUrl = new URL(`/blog/${post.id}`, SITE.url).toString();
+const postOgImage = new URL(`/og/blog/${post.id}.png`, SITE.url).toString();
 const postDescription = getPostExcerpt(post.body, post.data.description);
 const standardDocumentUri = post.data.standardRkey
     ? `at://${SITE.atproto.did}/site.standard.document/${post.data.standardRkey}`
@@ -43,6 +45,10 @@ const standardDocumentUri = post.data.standardRkey
     mood={post.data.mood}
     showProgress={true}
     ogType="article"
+    ogImage={postOgImage}
+    ogImageAlt={post.data.title}
+    ogImageWidth={OG_IMAGE_WIDTH}
+    ogImageHeight={OG_IMAGE_HEIGHT}
     publishedTime={post.data.pubDate.toISOString()}
     standardDocumentUri={standardDocumentUri}
 >

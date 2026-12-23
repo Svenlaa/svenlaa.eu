@@ -24,6 +24,9 @@
     },
     "devDependencies": {
         "@astrojs/check": "^0.9.4",
+        "@fontsource/jetbrains-mono": "^5.3.1",
+        "@fontsource/noto-sans": "^5.3.1",
+        "satori": "^0.67.1",
         "typescript": "^5.8.2"
     }
 }
