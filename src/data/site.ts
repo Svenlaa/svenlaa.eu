@@ -14,6 +14,17 @@ export interface NavItem {
     href: string;
 }
 
+const ATPROTO_HANDLE = 'svenlaa.eu';
+
+/**
+ * Default Bluesky web client origin used for all Bluesky links site-wide
+ * (profile avatar, social link, and blog comments).
+ * Examples: 'https://mu.social', 'https://bsky.app', 'https://deer.social'
+ */
+export const DEFAULT_BLUESKY_CLIENT = 'https://bsky.app';
+
+const BSKY_APP_URL = DEFAULT_BLUESKY_CLIENT.replace(/\/+$/, '');
+
 export const SITE = {
     name: 'Svenlaa',
     domain: 'svenlaa.eu',
@@ -34,9 +45,9 @@ export const SITE = {
     ] satisfies NavItem[],
     atproto: {
         did: 'did:plc:rks3gyeobrz5wwjonxgaijxw',
-        handle: 'svenlaa.eu',
-        bskyAppUrl: 'https://mu.social',
-        profileUrl: 'https://mu.social/profile/svenlaa.eu',
+        handle: ATPROTO_HANDLE,
+        bskyAppUrl: BSKY_APP_URL,
+        profileUrl: `${BSKY_APP_URL}/profile/${ATPROTO_HANDLE}`,
         /**
          * Direct ATProto PDS endpoint (CORS enabled).
          * If you later add a Caddy reverse_proxy (e.g. /api/atproto/*),
@@ -44,7 +55,7 @@ export const SITE = {
          */
         pdsUrl: 'https://eurosky.social',
         jetstreamUrl: 'wss://jetstream2.us-east.bsky.network/subscribe',
-        tealProfileUrl: 'https://teal.fm/profile/svenlaa.eu',
+        tealProfileUrl: `https://teal.fm/profile/${ATPROTO_HANDLE}`,
         playCollection: 'fm.teal.feed.play',
         statusCollection: 'fm.teal.actor.status',
         pollIntervalMs: 30_000,

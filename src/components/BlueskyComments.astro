@@ -395,14 +395,14 @@ const parsed = parseBskyPostRef(bskyPost);
 
     async function hydrateComments(root: HTMLElement) {
         const atUri = root.dataset.atUri;
-        const appUrl = root.dataset.bskyAppUrl || 'https://mu.social';
+        const appUrl = (root.dataset.bskyAppUrl || '').replace(/\/+$/, '');
         const authorDid = root.dataset.authorDid || '';
         const countEl = root.querySelector<HTMLElement>('[data-bsky-count]');
         const threadEl = root.querySelector<HTMLOListElement>('[data-bsky-thread]');
         const emptyEl = root.querySelector<HTMLElement>('[data-bsky-empty]');
         const emptyTitle = root.querySelector<HTMLElement>('[data-bsky-empty-title]');
         const emptySub = root.querySelector<HTMLElement>('[data-bsky-empty-sub]');
-        if (!atUri || !threadEl || !emptyEl) return;
+        if (!atUri || !appUrl || !threadEl || !emptyEl) return;
 
         try {
             const url = `https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?uri=${encodeURIComponent(atUri)}&depth=6`;

@@ -18,7 +18,8 @@ const blog = defineCollection({
         interactive: z.boolean().default(false),
         legacySlug: z.string().optional(),
         /**
-         * Optional Bluesky / mu.social post URL or AT-URI for live comments (new posts).
+         * Optional Bluesky post URL (any client) or AT-URI for live comments (new posts).
+         * Links are rewritten to the default client configured in `src/data/site.ts`.
          */
         bskyPost: z.string().optional(),
         /**

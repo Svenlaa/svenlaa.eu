@@ -54,7 +54,8 @@ export function fetchAtprotoProfile(): Promise<AtprotoProfile> {
 }
 
 /**
- * Normalizes a Bluesky / mu.social post URL or AT-URI into an AT-URI and a web link.
+ * Normalizes a Bluesky post URL (from any client) or AT-URI into an AT-URI
+ * and a web link using the configured `SITE.atproto.bskyAppUrl`.
  */
 export function parseBskyPostRef(input: string): { atUri: string; webUrl: string } | null {
     const trimmed = input.trim();

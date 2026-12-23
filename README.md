@@ -16,7 +16,8 @@ pnpm preview  # preview built dist/ locally
 
 - **Profile picture (`app.bsky.actor.profile`)**: Pulled from `eurosky.social` at build time and shown in the hero.
 - **Live music (`fm.teal.actor.status` & `fm.teal.feed.play`)**: Shows the currently playing (or most recent) track on the home page, refreshing live over ATProto Jetstream.
-- **Bluesky comments (new blog posts)**: Add `bskyPost` to a post's frontmatter (e.g. `bskyPost: "https://mu.social/profile/svenlaa.eu/post/<rkey>"`) to render live Bluesky likes/reposts/replies at the bottom of that post.
+- **Default Bluesky client**: Configured in one place via `DEFAULT_BLUESKY_CLIENT` in `src/data/site.ts` (used for the hero profile avatar, Bluesky social link, and all blog comment links).
+- **Bluesky comments (new blog posts)**: Add `bskyPost` to a post's frontmatter (any Bluesky client URL or `at://` URI) to render live Bluesky likes/reposts/replies at the bottom of that post.
 - **Standard.site (`site.standard.publication` & `site.standard.document`)**:
   - Bidirectional verification file lives at `/.well-known/site.standard.publication` (`at://did:plc:rks3gyeobrz5wwjonxgaijxw/site.standard.publication/self`) alongside `/.well-known/atproto-did`.
   - Add `standardRkey: "<slug>"` to any post's frontmatter to emit `<link rel="site.standard.document" href="at://...">` in its `<head>`.
