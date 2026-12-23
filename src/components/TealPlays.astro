@@ -15,6 +15,12 @@ const activeTrack =
           }
         : null);
 
+const STALE_MS = 7 * 24 * 60 * 60 * 1000;
+const initialTimeMs = activeTrack?.time ? Date.parse(activeTrack.time) : Number.NaN;
+const initialStale =
+    !activeTrack ||
+    (!activeTrack.isPlaying && (Number.isNaN(initialTimeMs) || Date.now() - initialTimeMs > STALE_MS));
+
 function formatArtistList(artists: string[]): string {
     if (artists.length === 0) return '';
     if (artists.length === 2 && artists[0].length + artists[1].length <= 32) {
@@ -27,6 +33,8 @@ function formatArtistList(artists: string[]): string {
 <p
     class="teal-line js-only"
     data-teal-widget
+    data-stale={initialStale ? 'true' : undefined}
+    inert={initialStale || undefined}
     data-pds={SITE.atproto.pdsUrl}
     data-did={SITE.atproto.did}
     data-play-collection={SITE.atproto.playCollection}
@@ -43,17 +51,22 @@ function formatArtistList(artists: string[]): string {
     ><span
         class="teal-dot"
         data-teal-dot
-        data-live="false"
+        data-live={String(Boolean(activeTrack?.isPlaying))}
         aria-hidden="true"
-    ></span><span data-teal-state>Last played</span>
-        <span class="teal-track" data-teal-hero-track>{activeTrack ? activeTrack.trackName : 'nothing right now'}</span><span
+    ></span><span class="teal-state" data-teal-state>{activeTrack?.isPlaying ? 'Listening to' : 'Last played'}</span>
+        <span
+            class="teal-song"
+            data-teal-song
+            title={activeTrack ? `${activeTrack.trackName}${activeTrack.artists.length > 0 ? ` by ${activeTrack.artists.join(', ')}` : ''}` : undefined}
+        ><span class="teal-track" data-teal-hero-track>{activeTrack ? activeTrack.trackName : 'nothing right now'}</span><span
             class="teal-artist"
             data-teal-hero-artist
-            title={activeTrack && activeTrack.artists.length > 1 ? activeTrack.artists.join(', ') : undefined}
-        >{activeTrack && activeTrack.artists.length > 0 ? ` by ${formatArtistList(activeTrack.artists)}` : ''}</span><time
+        >{activeTrack && activeTrack.artists.length > 0 ? ` by ${formatArtistList(activeTrack.artists)}` : ''}</span></span>
+        <time
             class="teal-when"
             datetime={activeTrack?.time ?? ''}
             data-teal-when={activeTrack?.time ?? ''}
+            hidden
         ></time><svg
             class="teal-arrow"
             width="13"
@@ -67,6 +80,20 @@ function formatArtistList(artists: string[]): string {
             aria-hidden="true"
         ><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg><span class="sr-only"> (view listening history on teal.fm)</span></a>
 </p>
+<script is:inline>
+    (() => {
+        const el = document.currentScript?.previousElementSibling;
+        if (!(el instanceof HTMLElement) || !el.hasAttribute('data-teal-widget')) return;
+        const dot = el.querySelector('[data-teal-dot]');
+        if (dot?.getAttribute('data-live') === 'true') return;
+        const when = el.querySelector('[data-teal-when]');
+        const ts = Date.parse(when?.getAttribute('data-teal-when') || '');
+        if (Number.isNaN(ts) || Date.now() - ts > 604800000) {
+            el.dataset.stale = 'true';
+            el.inert = true;
+        }
+    })();
+</script>
 
 <script>
     function normalizeArtists(raw: unknown): string[] {
@@ -84,17 +111,17 @@ function formatArtistList(artists: string[]): string {
         return artists[0];
     }
 
-    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto', style: 'long' });
+    const STALE_MS = 7 * 24 * 60 * 60 * 1000;
 
-    function formatRelative(iso: string): string {
+    function isStaleTimestamp(iso: string): boolean {
+        const ts = Date.parse(iso);
+        return Number.isNaN(ts) || Date.now() - ts > STALE_MS;
+    }
+
+    function formatJustNow(iso: string): string {
         const ts = new Date(iso).getTime();
         if (Number.isNaN(ts)) return '';
-        const diffSec = Math.round((ts - Date.now()) / 1000);
-        const abs = Math.abs(diffSec);
-        if (abs < 60) return 'just now';
-        if (abs < 3600) return rtf.format(Math.round(diffSec / 60), 'minute');
-        if (abs < 86400) return rtf.format(Math.round(diffSec / 3600), 'hour');
-        return rtf.format(Math.round(diffSec / 86400), 'day');
+        return Math.abs(Date.now() - ts) < 60_000 ? 'just now' : '';
     }
 
     async function hydrateTealWidget(root: HTMLElement) {
@@ -107,14 +134,38 @@ function formatArtistList(artists: string[]): string {
 
         const dotEl = root.querySelector<HTMLElement>('[data-teal-dot]');
         const stateEl = root.querySelector<HTMLElement>('[data-teal-state]');
+        const songEl = root.querySelector<HTMLElement>('[data-teal-song]');
         const trackEl = root.querySelector<HTMLElement>('[data-teal-hero-track]');
         const artistEl = root.querySelector<HTMLElement>('[data-teal-hero-artist]');
         const whenEl = root.querySelector<HTMLTimeElement>('[data-teal-when]');
 
+        const setStale = (stale: boolean) => {
+            if (stale) {
+                root.dataset.stale = 'true';
+                root.inert = true;
+            } else {
+                delete root.dataset.stale;
+                root.inert = false;
+            }
+        };
+
+        const setRelativeTime = (iso: string) => {
+            if (!whenEl) return;
+            const text = iso ? formatJustNow(iso) : '';
+            whenEl.textContent = text;
+            whenEl.hidden = !text;
+        };
+
         const refreshRelativeTime = () => {
             if (!whenEl) return;
-            const iso = whenEl.dataset.tealWhen;
-            whenEl.textContent = iso ? ` ${formatRelative(iso)}` : '';
+            if (dotEl?.dataset.live === 'true') {
+                setRelativeTime('');
+                setStale(false);
+                return;
+            }
+            const iso = whenEl.dataset.tealWhen ?? '';
+            setRelativeTime(iso);
+            setStale(isStaleTimestamp(iso));
         };
 
         const renderTrack = (track: {
@@ -123,28 +174,28 @@ function formatArtistList(artists: string[]): string {
             artists: string[];
             time?: string;
         }) => {
+            const stale = !track.isPlaying && (!track.time || isStaleTimestamp(track.time));
             if (dotEl) dotEl.dataset.live = String(track.isPlaying);
             if (stateEl) stateEl.textContent = track.isPlaying ? 'Listening to' : 'Last played';
             if (trackEl) trackEl.textContent = track.trackName;
             if (artistEl) {
                 artistEl.textContent = track.artists.length > 0 ? ` by ${formatArtistList(track.artists)}` : '';
-                if (track.artists.length > 1) {
-                    artistEl.title = track.artists.join(', ');
-                } else {
-                    artistEl.removeAttribute('title');
-                }
+            }
+            if (songEl) {
+                songEl.title = `${track.trackName}${track.artists.length > 0 ? ` by ${track.artists.join(', ')}` : ''}`;
             }
             if (whenEl) {
                 if (track.isPlaying || !track.time) {
                     whenEl.dataset.tealWhen = '';
                     whenEl.dateTime = track.time ?? '';
-                    whenEl.textContent = '';
+                    setRelativeTime('');
                 } else {
                     whenEl.dataset.tealWhen = track.time;
                     whenEl.dateTime = track.time;
-                    whenEl.textContent = ` ${formatRelative(track.time)}`;
+                    setRelativeTime(track.time);
                 }
             }
+            setStale(stale);
         };
 
         const fetchLatest = async () => {
@@ -289,19 +340,26 @@ function formatArtistList(artists: string[]): string {
         margin: 0;
         min-width: 0;
         max-inline-size: 100%;
+        min-block-size: 1.5em;
         font-size: 0.85rem;
         line-height: 1.5;
         color: var(--text-muted);
+        transition: opacity 0.14s ease;
+
+        &[data-stale='true'] {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
     }
 
     .teal-dot {
-        display: inline-block;
+        flex-shrink: 0;
         width: 0.42rem;
         height: 0.42rem;
         border-radius: 999px;
         background: var(--text-muted);
         opacity: 0.45;
-        vertical-align: 0.08em;
         margin-inline-end: 0.5rem;
 
         &[data-live='true'] {
@@ -311,9 +369,12 @@ function formatArtistList(artists: string[]): string {
     }
 
     .teal-link {
+        display: inline-flex;
+        align-items: center;
+        max-inline-size: 100%;
+        white-space: nowrap;
         color: inherit;
         text-decoration: none;
-        overflow-wrap: break-word;
         border-radius: 4px;
 
         &:hover,
@@ -329,6 +390,17 @@ function formatArtistList(artists: string[]): string {
         }
     }
 
+    .teal-state {
+        flex-shrink: 0;
+        margin-inline-end: 0.32em;
+    }
+
+    .teal-song {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
     .teal-track {
         color: var(--text-primary);
         font-weight: 550;
@@ -339,9 +411,13 @@ function formatArtistList(artists: string[]): string {
         color: var(--text-muted);
     }
 
+    .teal-when {
+        flex-shrink: 0;
+        margin-inline-start: 0.32em;
+    }
+
     .teal-arrow {
-        display: inline-block;
-        vertical-align: -0.15em;
+        flex-shrink: 0;
         margin-inline-start: 0.25rem;
         opacity: 0.55;
         transition:
