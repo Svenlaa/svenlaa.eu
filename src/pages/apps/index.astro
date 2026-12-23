@@ -48,11 +48,11 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
                     </a>
 
                     <p class="app-desc">
-                        A minimal alarm clock that only turns off once you solve a fresh <strong>Suguru</strong> or
-                        <strong>6x6 Mini Sudoku</strong>. No snooze button, no ads, 100% offline.
+                        An offline alarm clock with no ads. It only stops once you solve a <strong>Suguru</strong> or
+                        <strong>6×6 Mini Sudoku</strong>.
                     </p>
 
-                    <a href="/apps/puzzle-alarm" class="app-link-primary">Details →</a>
+                    <a href="/apps/puzzle-alarm" class="app-link-primary">More info</a>
                 </div>
 
                 <a href="/apps/puzzle-alarm" class="app-screens" aria-label="View Puzzle Alarm screenshots">
@@ -122,29 +122,68 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
                         Login). Sign in to post a status, trade sparkly GIFs, and check the live feed across instances.
                     </p>
 
-                    <a href="/apps/loggo" class="app-link-primary do-not-prerender">Open web app →</a>
+                    <a href="/apps/loggo" class="app-link-primary do-not-prerender">Open web app</a>
                 </div>
 
-                <a href="/apps/loggo" class="app-preview-window do-not-prerender" aria-label="Open Loggo web app">
-                    <div class="window-chrome" aria-hidden="true">
-                        <span class="window-url">svenlaa.eu/apps/loggo</span>
-                        <span class="window-close">×</span>
+                <a href="/apps/loggo" class="loggo-preview do-not-prerender" aria-label="Open Loggo web app">
+                    <div class="loggo-card loggo-card--top" aria-hidden="true">
+                        <div class="loggo-card-head">
+                            <span class="loggo-check">
+                                <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+                                    <circle cx="8" cy="8" r="8" fill="var(--color-blue)" />
+                                    <path
+                                        d="M4.8 8.2 7 10.4 11.4 5.8"
+                                        stroke="var(--surface-base)"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </span>
+                            <span class="loggo-user">ari@svenlaa.com</span>
+                        </div>
+                        <p class="loggo-text">we are so logged in rn</p>
                     </div>
-                    <div class="window-body" aria-hidden="true">
-                        <div class="loggo-mock-header">
-                            <span class="loggo-mock-title">Feed</span>
-                            <span class="loggo-mock-refresh">Refreshing...</span>
+
+                    <div class="loggo-card loggo-card--mid" aria-hidden="true">
+                        <div class="loggo-card-head">
+                            <span class="loggo-check">
+                                <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+                                    <circle cx="8" cy="8" r="8" fill="var(--color-blue)" />
+                                    <path
+                                        d="M4.8 8.2 7 10.4 11.4 5.8"
+                                        stroke="var(--surface-base)"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </span>
+                            <span class="loggo-user loggo-user--sven">Svenlaa@svenlaa.com</span>
                         </div>
-                        <div class="loggo-mock-post">
-                            <span class="loggo-mock-check">✓</span>
-                            <span class="loggo-mock-user loggo-mock-user--green">Svenlaa@svenlaa.com</span>
-                            <span class="loggo-mock-text">thank you for adding gifs 🙂</span>
+                        <p class="loggo-text">
+                            Because of the decentralised nature of the #logiverse, everyone gets a checkmark!
+                        </p>
+                    </div>
+
+                    <div class="loggo-card loggo-card--bot" aria-hidden="true">
+                        <div class="loggo-card-head">
+                            <span class="loggo-check">
+                                <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+                                    <circle cx="8" cy="8" r="8" fill="var(--color-blue)" />
+                                    <path
+                                        d="M4.8 8.2 7 10.4 11.4 5.8"
+                                        stroke="var(--surface-base)"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </span>
+                            <span class="loggo-user loggo-user--tode">TodePond@todepond.com</span>
+                            <span class="loggo-admin-tag">ADMIN</span>
                         </div>
-                        <div class="loggo-mock-post">
-                            <span class="loggo-mock-check">✓</span>
-                            <span class="loggo-mock-user loggo-mock-user--tode">TodePond@todepond.com</span>
-                            <span class="loggo-mock-text">please add gifs</span>
-                        </div>
+                        <p class="loggo-text">please add gifs</p>
                     </div>
                 </a>
             </article>
@@ -294,14 +333,7 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
 
     .app-link-primary {
         justify-self: start;
-        font-family: var(--font-mono);
-        font-size: 0.82rem;
-        color: var(--accent);
-        text-decoration: none;
-
-        &:hover {
-            text-decoration: underline;
-        }
+        font-size: 0.88rem;
     }
 
     .app-screens {
@@ -353,128 +385,161 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
         transform: translateX(-0.15rem) translateY(0.05rem) rotate(5deg);
     }
 
-    .app-preview-window {
+    .loggo-preview {
         display: grid;
-        border-radius: 0.95rem;
-        overflow: hidden;
-        border: 1.5px solid var(--border-strong);
-        background: var(--surface-base);
-        box-shadow: var(--shadow-md);
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+        padding: 0.55rem 0.6rem;
         text-decoration: none;
         color: inherit;
-        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
+        min-width: 0;
+    }
 
-        &:hover {
-            border-color: var(--accent);
-            transform: translateY(-2px);
+    .loggo-card {
+        display: grid;
+        gap: 0.22rem;
+        padding: 0.58rem 0.68rem;
+        border-radius: 0.9rem;
+        corner-shape: squircle;
+        border: 2px solid var(--border-strong);
+        background: var(--surface-paper);
+        box-shadow: var(--shadow-md);
+        transition: border-color 0.16s ease;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition:
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.16s ease;
         }
     }
 
-    .window-chrome {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        padding: 0.42rem 0.6rem;
-        background: var(--surface-mantle);
-        border-bottom: 1px solid var(--border-subtle);
+    .loggo-card--top {
+        position: relative;
+        z-index: 1;
+        inline-size: 86%;
+        justify-self: start;
+        padding-block-end: 0.74rem;
+        transform: rotate(-2deg);
     }
 
-    .window-url {
-        flex: 1;
+    .loggo-card--mid {
+        position: relative;
+        z-index: 3;
+        inline-size: 92%;
+        justify-self: end;
+        margin-block: -0.22rem;
+        transform: rotate(1.5deg);
+    }
+
+    .loggo-card--bot {
+        position: relative;
+        z-index: 2;
+        inline-size: 94%;
+        justify-self: start;
+        padding-block-start: 0.7rem;
+        transform: translateX(0.15rem) rotate(-1.25deg);
+    }
+
+    .loggo-preview:hover .loggo-card {
+        border-color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .loggo-preview:hover .loggo-card--top {
+            transform: translate(-0.2rem, -0.22rem) rotate(-3.25deg);
+        }
+
+        .loggo-preview:hover .loggo-card--mid {
+            transform: translate(0.22rem, 0) rotate(2.5deg);
+        }
+
+        .loggo-preview:hover .loggo-card--bot {
+            transform: translate(0.12rem, 0.22rem) rotate(-2.4deg);
+        }
+    }
+
+    .loggo-card-head {
+        display: flex;
+        align-items: center;
+        gap: 0.32rem;
         min-width: 0;
-        padding: 0.16rem 0.5rem;
-        border-radius: 999px;
-        background: var(--surface-base);
-        border: 1px solid var(--border-subtle);
-        font-family: var(--font-mono);
-        font-size: 0.66rem;
-        color: var(--text-muted);
+    }
+
+    .loggo-check {
+        display: block;
+        inline-size: 0.85rem;
+        block-size: 0.85rem;
+        flex-shrink: 0;
+
+        & svg {
+            inline-size: 100%;
+            block-size: 100%;
+            display: block;
+        }
+    }
+
+    .loggo-user {
+        font-family: var(--font-sans);
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--text-primary);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    .window-close {
-        display: inline-grid;
-        place-items: center;
-        width: 1.15rem;
-        height: 1.15rem;
-        border-radius: 999px;
-        background: var(--surface-0);
-        color: var(--text-muted);
-        font-size: 0.78rem;
-        line-height: 1;
-        flex-shrink: 0;
-    }
-
-    .window-body {
-        display: grid;
-        gap: 0.55rem;
-        padding: 0.8rem 0.9rem 0.9rem;
-        font-family: var(--font-sans);
-    }
-
-    .loggo-mock-header {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 0.5rem;
-    }
-
-    .loggo-mock-title {
-        font-family: var(--font-heading);
-        font-size: 0.84rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    .loggo-mock-refresh {
-        font-size: 0.64rem;
-        color: var(--color-mauve);
-    }
-
-    .loggo-mock-post {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.12rem 0.3rem;
-        font-size: 0.72rem;
-        line-height: 1.4;
-    }
-
-    .loggo-mock-check {
-        display: inline-grid;
-        place-items: center;
-        width: 0.85rem;
-        height: 0.85rem;
-        border-radius: 999px;
-        background: var(--color-blue);
-        color: var(--surface-base);
-        font-size: 0.54rem;
-        font-weight: 700;
-        flex-shrink: 0;
-    }
-
-    .loggo-mock-user {
-        font-weight: 700;
-    }
-
-    .loggo-mock-user--green {
+    .loggo-user--sven {
         font-family: var(--font-mono);
-        background: linear-gradient(to right, var(--color-yellow), var(--color-green) 200%);
+        font-size: 0.69rem;
+        background: linear-gradient(to right, var(--color-yellow), var(--color-green) 180%);
         -webkit-text-fill-color: transparent;
         background-clip: text;
     }
 
-    .loggo-mock-user--tode {
+    .loggo-user--tode {
         color: var(--color-green);
     }
 
-    .loggo-mock-text {
-        width: 100%;
+    .loggo-admin-tag {
+        font-family: var(--font-sans);
+        font-size: 0.46rem;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: 0.02em;
+        color: var(--color-green);
+        border: 1px solid var(--color-green);
+        padding: 0.14em 0.3em;
+        flex-shrink: 0;
+    }
+
+    .loggo-text {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 0.73rem;
+        line-height: 1.4;
         color: var(--text-secondary);
-        font-size: 0.74rem;
+    }
+
+    @media (forced-colors: active) {
+        .loggo-card {
+            border-color: CanvasText;
+        }
+
+        .loggo-preview:hover .loggo-card {
+            border-color: Highlight;
+        }
+
+        .loggo-user--sven {
+            background: none;
+            -webkit-text-fill-color: CanvasText;
+            color: CanvasText;
+        }
+
+        .loggo-admin-tag {
+            border-color: CanvasText;
+            color: CanvasText;
+        }
     }
 
     @media (width < 640px) {
@@ -484,16 +549,17 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
             max-inline-size: 18rem;
             width: 100%;
         }
+
+        .loggo-preview {
+            margin-inline: auto;
+            max-inline-size: 18rem;
+            width: 100%;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .app-screen,
-        .app-preview-window {
+        .app-screen {
             transition: none;
-        }
-
-        .app-preview-window:hover {
-            transform: none;
         }
 
         .app-screens:hover .app-screen--left {

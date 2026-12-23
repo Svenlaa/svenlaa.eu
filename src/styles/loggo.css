@@ -34,8 +34,7 @@
     }
 
     .loggo-page .back-link {
-        font-family: var(--font-mono);
-        font-size: 0.8rem;
+        font-size: 0.86rem;
         color: var(--text-muted);
         text-decoration: none;
         justify-self: start;
@@ -93,17 +92,6 @@
         font-weight: 700;
         line-height: 1.1;
         letter-spacing: -0.03em;
-    }
-
-    .loggo-badge {
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        line-height: 1;
-        padding: 0.3rem 0.55rem;
-        border-radius: 999px;
-        border: 1px solid color-mix(in srgb, var(--color-mauve) 35%, var(--border-subtle));
-        color: var(--color-mauve);
-        background: color-mix(in srgb, var(--color-mauve) 10%, var(--surface-mantle));
     }
 
     /* Auth / Composer Surface */

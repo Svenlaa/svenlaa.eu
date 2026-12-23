@@ -428,8 +428,7 @@
     }
 
     .section-link {
-        font-family: var(--font-mono);
-        font-size: 0.82rem;
+        font-size: 0.86rem;
         color: var(--text-secondary);
         text-decoration: none;
         display: inline-flex;
@@ -515,8 +514,7 @@
         display: inline-flex;
         align-items: center;
         gap: 0.3rem;
-        font-family: var(--font-mono);
-        font-size: 0.76rem;
+        font-size: 0.82rem;
         line-height: 1.4;
         color: var(--text-muted);
         text-decoration: none;

@@ -9,7 +9,6 @@ const feedUrl = `${SITE.url}/feed.xml`;
     <div class="shell footer-inner">
         <p class="footer-clock js-only" data-clock-ready="false">
             <time id="footer-nl-time" title="Sven's local time (Europe/Amsterdam)">&nbsp;</time>
-            <span class="sep" aria-hidden="true">·</span>
             <a href="/blog/time-notation" class="ao-link" title="Read about A/O time notation">
                 <span id="footer-ao-time">&nbsp;</span>
             </a>
@@ -24,7 +23,6 @@ const feedUrl = `${SITE.url}/feed.xml`;
             >
                 RSS
             </button>
-            <span class="sep" aria-hidden="true">·</span>
             <button
                 type="button"
                 class="footer-link"
@@ -33,7 +31,6 @@ const feedUrl = `${SITE.url}/feed.xml`;
             >
                 Under the hood
             </button>
-            <span class="sep" aria-hidden="true">·</span>
             <a
                 href={SITE.repoUrl}
                 class="footer-link"
@@ -60,7 +57,7 @@ const feedUrl = `${SITE.url}/feed.xml`;
                     Copy
                 </button>
             </div>
-            <a href="/feed.xml" class="popover-more do-not-prerender">Open feed →</a>
+            <a href="/feed.xml" class="popover-more do-not-prerender">Open feed</a>
         </div>
     </div>
 
@@ -139,7 +136,7 @@ const feedUrl = `${SITE.url}/feed.xml`;
         const tzName = parts.find((p) => p.type === 'timeZoneName')?.value ?? 'CET';
         nlEl.textContent = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${tzName}`;
 
-        const mins = hour * 60 + minute - 6 * 60;
+        const mins = hour * 60 + minute - 7 * 60;
         const wrapped = mins < 0 ? mins + 1440 : mins;
         aoEl.textContent = `${wrapped >= 1000 ? 'O' : 'A'}${String(wrapped % 1000).padStart(3, '0')}`;
 
@@ -208,9 +205,8 @@ const feedUrl = `${SITE.url}/feed.xml`;
         margin: 0;
         display: inline-flex;
         align-items: baseline;
-        gap: 0.4rem;
-        font-family: var(--font-mono);
-        font-size: 0.8rem;
+        gap: 0.75rem;
+        font-size: 0.85rem;
         color: var(--text-muted);
         font-variant-numeric: tabular-nums;
         opacity: 0;
@@ -230,20 +226,15 @@ const feedUrl = `${SITE.url}/feed.xml`;
         }
     }
 
-    .sep {
-        color: var(--text-muted);
-    }
-
     .footer-links {
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
-        gap: 0.4rem;
+        gap: 0.4rem 1.15rem;
     }
 
     .footer-link {
-        font-family: var(--font-mono);
-        font-size: 0.8rem;
+        font-size: 0.85rem;
         padding: 0.15rem 0;
         border: none;
         background: none;
@@ -337,10 +328,7 @@ const feedUrl = `${SITE.url}/feed.xml`;
     }
 
     .popover-more {
-        font-family: var(--font-mono);
-        font-size: 0.78rem;
-        text-decoration: none;
-        color: var(--accent);
+        font-size: 0.84rem;
     }
 
     .platform-checks {
@@ -365,9 +353,8 @@ const feedUrl = `${SITE.url}/feed.xml`;
     }
 
     .cap-status {
-        font-family: var(--font-mono);
         font-style: normal;
-        font-size: 0.76rem;
+        font-size: 0.82rem;
         color: var(--text-muted);
 
         &[data-supported='true'] {
@@ -383,12 +370,13 @@ const feedUrl = `${SITE.url}/feed.xml`;
         gap: 0.35rem 0.75rem;
         padding-top: 0.65rem;
         border-top: 1px solid var(--border-subtle);
-        font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: 0.8rem;
         color: var(--text-muted);
     }
 
     .build-commit {
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
         color: var(--text-secondary);
         text-decoration: none;
 
