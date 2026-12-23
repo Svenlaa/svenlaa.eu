@@ -24,8 +24,8 @@ const parsed = parseBskyPostRef(bskyPost);
                 <h2 id="bsky-comments-heading" class="bsky-title">
                     Comments
                 </h2>
-                <a href={parsed.webUrl} class="bsky-reply-link" target="_blank" rel="noopener noreferrer">
-                    Reply on Bluesky ↗
+                <a href={parsed.webUrl} class="bsky-reply-link">
+                    Reply on Bluesky <span aria-hidden="true">↗</span>
                 </a>
             </div>
 
@@ -76,8 +76,6 @@ const parsed = parseBskyPostRef(bskyPost);
         const authorLink = document.createElement('a');
         authorLink.className = 'bsky-author';
         authorLink.href = `${appUrl}/profile/${encodeURIComponent(author.handle || author.did)}`;
-        authorLink.target = '_blank';
-        authorLink.rel = 'noopener noreferrer';
 
         if (author.avatar) {
             const img = document.createElement('img');
@@ -102,8 +100,6 @@ const parsed = parseBskyPostRef(bskyPost);
         const timeLink = document.createElement('a');
         timeLink.className = 'bsky-time';
         timeLink.href = postUrl(appUrl, post.uri, author.handle || author.did);
-        timeLink.target = '_blank';
-        timeLink.rel = 'noopener noreferrer';
         timeLink.textContent = formatRelative(post.record?.createdAt || post.indexedAt || '');
 
         header.append(authorLink, timeLink);

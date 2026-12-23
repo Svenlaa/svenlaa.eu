@@ -61,13 +61,11 @@ const getTanukiShade = (ch: string) =>
                         <a
                             href={SITE.atproto.profileUrl}
                             class="hero-avatar-link"
-                            target="_blank"
-                            rel="noopener noreferrer"
                             title={`@${SITE.atproto.handle} on Bluesky`}
                         >
                             <img
                                 src={profile.avatarThumbUrl ?? profile.avatarUrl}
-                                alt={SITE.author}
+                                alt={`@${SITE.atproto.handle} on Bluesky`}
                                 width="56"
                                 height="56"
                                 class="hero-avatar"
@@ -161,34 +159,32 @@ const getTanukiShade = (ch: string) =>
                                     class="social-row"
                                     data-egg={social.easterEgg}
                                     style={`--social-accent: ${accentVarMap[social.accent] ?? 'var(--accent)'}`}
-                                    target={isExternal ? '_blank' : undefined}
-                                    rel={
-                                        isExternal
-                                            ? [social.rel, 'noopener', 'noreferrer'].filter(Boolean).join(' ')
-                                            : social.rel
-                                    }
+                                    rel={social.rel}
                                 >
-                                    <span
-                                        class="social-label"
-                                        aria-label={
-                                            social.easterEgg &&
-                                            !['teal', 'bluesky', 'email', 'signal'].includes(social.easterEgg)
-                                                ? social.label
-                                                : undefined
-                                        }
-                                    >
+                                    <span class="social-label">
                                         {social.easterEgg === 'linkedin' ? (
                                             <>
-                                                <span aria-hidden="true">Linked</span><span class="egg-in" aria-hidden="true">In</span>
+                                                <span class="sr-only">{social.label}</span>
+                                                <span aria-hidden="true">Linked<span class="egg-in">In</span></span>
                                             </>
                                         ) : social.easterEgg === 'github' ? (
-                                            [...social.label].map((ch) => (
-                                                <span class="egg-char" style={`--char-color: ${getContribShade(ch)}`} aria-hidden="true">{ch}</span>
-                                            ))
+                                            <>
+                                                <span class="sr-only">{social.label}</span>
+                                                <span aria-hidden="true">
+                                                    {[...social.label].map((ch) => (
+                                                        <span class="egg-char" style={`--char-color: ${getContribShade(ch)}`}>{ch}</span>
+                                                    ))}
+                                                </span>
+                                            </>
                                         ) : social.easterEgg === 'gitlab' ? (
-                                            [...social.label].map((ch) => (
-                                                <span class="egg-char" style={`--char-color: ${getTanukiShade(ch)}`} aria-hidden="true">{ch}</span>
-                                            ))
+                                            <>
+                                                <span class="sr-only">{social.label}</span>
+                                                <span aria-hidden="true">
+                                                    {[...social.label].map((ch) => (
+                                                        <span class="egg-char" style={`--char-color: ${getTanukiShade(ch)}`}>{ch}</span>
+                                                    ))}
+                                                </span>
+                                            </>
                                         ) : social.easterEgg === 'teal' ? (
                                             <>
                                                 {social.label}
@@ -210,9 +206,14 @@ const getTanukiShade = (ch: string) =>
                                                 </svg>
                                             </>
                                         ) : social.easterEgg === 'rss' ? (
-                                            [...social.label].map((ch, i) => (
-                                                <span class="egg-rss" style={`--i: ${i}`} aria-hidden="true">{ch}</span>
-                                            ))
+                                            <>
+                                                <span class="sr-only">{social.label}</span>
+                                                <span aria-hidden="true">
+                                                    {[...social.label].map((ch, i) => (
+                                                        <span class="egg-rss" style={`--i: ${i}`}>{ch}</span>
+                                                    ))}
+                                                </span>
+                                            </>
                                         ) : (
                                             social.label
                                         )}

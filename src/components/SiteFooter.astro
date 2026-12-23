@@ -31,13 +31,8 @@ const feedUrl = `${SITE.url}/feed.xml`;
             >
                 Under the hood
             </button>
-            <a
-                href={SITE.repoUrl}
-                class="footer-link"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Source ↗
+            <a href={SITE.repoUrl} class="footer-link">
+                Source <span aria-hidden="true">↗</span>
             </a>
         </nav>
     </div>
@@ -101,11 +96,9 @@ const feedUrl = `${SITE.url}/feed.xml`;
                         <a
                             href={BUILD_INFO.commitUrl}
                             class="build-commit"
-                            target="_blank"
-                            rel="noopener noreferrer"
                             title={`Commit ${BUILD_INFO.commitSha}`}
                         >
-                            {BUILD_INFO.commitShort} ↗
+                            {BUILD_INFO.commitShort} <span aria-hidden="true">↗</span>
                         </a>
                     )
                 }
