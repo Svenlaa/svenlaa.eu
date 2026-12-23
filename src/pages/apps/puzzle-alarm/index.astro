@@ -12,29 +12,29 @@ const screenshots = [
     {
         src: imgHome,
         title: 'Home & Clock',
-        caption: 'Upcoming alarms and practice mode, styled with Material You.',
+        caption: 'Your alarms and practice mode, styled with Material You.',
     },
     {
         src: imgSuguru,
         title: 'Suguru Alarm',
-        caption: 'Fill every bold-outlined region 1-N without identical digits touching, even diagonally.',
+        caption: 'Fill each region from 1 to N without the same number touching, even diagonally.',
     },
     {
         src: imgSudoku,
-        title: 'Mini Sudoku (6x6)',
-        caption: 'Morning-friendly 6x6 Sudoku with active region highlight and live conflict feedback.',
+        title: 'Mini Sudoku (6×6)',
+        caption: 'A 6×6 Sudoku board with region highlighting and conflict checks.',
     },
     {
         src: imgEditor,
         title: 'Alarm Editor',
-        caption: 'Pick Suguru, Mini Sudoku, or Random, plus Easy, Medium, or Hard difficulty per alarm.',
+        caption: 'Pick Suguru, Mini Sudoku, or Random, and set the difficulty per alarm.',
     },
 ];
 ---
 
 <BaseLayout
     title="Puzzle Alarm"
-    description="Wake up by solving a Suguru or Mini Sudoku. No ads, 100% offline."
+    description="An offline Android alarm clock with no ads. Solve a Suguru or 6×6 Mini Sudoku to turn it off."
     ogImage={`${SITE.url}/apps/puzzle-alarm/feature.png`}
 >
     <div class="shell pa-page">
@@ -56,47 +56,57 @@ const screenshots = [
                 <h1 class="pa-title"><span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span></h1>
             </div>
             <p class="pa-lead">
-                A minimal, privacy-focused alarm clock that only turns off once a logic puzzle is solved. Instead of
-                mashing snooze and falling back asleep, spend a minute waking up your brain with a fresh
-                <strong>Suguru</strong> or <strong>6x6 Mini Sudoku</strong>.
-            </p>
-            <p class="pa-meta">
-                <a href="/apps/puzzle-alarm/privacy">Privacy Policy</a>
+                An offline Android alarm clock with no ads. Instead of hitting snooze and falling back asleep, you solve
+                a <strong>Suguru</strong> or <strong>6×6 Mini Sudoku</strong> to turn it off.
             </p>
         </header>
 
-        <section aria-label="App screenshots">
-            <div class="pa-gallery">
+        <section class="pa-shelf" aria-roledescription="carousel" aria-label="App screenshots">
+            <div class="shelf-controls js-only">
+                <button
+                    type="button"
+                    class="shelf-nav shelf-nav--prev"
+                    id="shelf-prev"
+                    aria-label="Previous screenshot"
+                    disabled
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    class="shelf-nav shelf-nav--next"
+                    id="shelf-next"
+                    aria-label="Next screenshot"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="pa-gallery" id="pa-gallery" tabindex="0" role="group" aria-label="Screenshots">
                 {
                     screenshots.map((shot, i) => (
-                        <button
-                            type="button"
-                            class="shot-trigger"
-                            data-lightbox-index={i}
-                            data-title={shot.title}
-                            data-caption={shot.caption}
-                            aria-label={`View ${shot.title} screenshot`}
+                        <figure
+                            class="pa-slide shot-frame"
+                            role="group"
+                            aria-roledescription="slide"
+                            aria-label={`${i + 1} of ${screenshots.length}: ${shot.title}`}
                         >
                             <Image
                                 src={shot.src}
                                 alt={`${shot.title} - ${shot.caption}`}
-                                widths={[200, 420]}
-                                sizes="(max-width: 600px) 44vw, 175px"
+                                widths={[240, 480]}
+                                sizes="(max-width: 640px) 52vw, 220px"
                             />
-                        </button>
+                        </figure>
                     ))
                 }
             </div>
-        </section>
 
-        <section class="pa-highlights" aria-labelledby="how-it-works-heading">
-            <h2 id="how-it-works-heading" class="section-title">How it works</h2>
-            <ul class="highlight-list">
-                <li>When the alarm rings, a freshly generated puzzle appears right over the lock screen.</li>
-                <li>Every tap on the board silences the alarm for 15 seconds so you can think in peace.</li>
-                <li>Stop tapping, and the alarm starts ringing again.</li>
-                <li>Solve the puzzle to dismiss the alarm completely.</li>
-            </ul>
+            <p class="sr-only" role="status" aria-live="polite" id="pa-shelf-status"></p>
         </section>
 
         <!-- Early Access Signup (color-coded mockup surface until /api endpoint exists) -->
@@ -132,95 +142,157 @@ const screenshots = [
                 <p id="signup-status" class="signup-status" role="status" aria-live="polite" hidden></p>
             </form>
         </section>
+
+        <section class="pa-highlights" aria-labelledby="how-it-works-heading">
+            <h2 id="how-it-works-heading" class="section-title">How it works</h2>
+            <ul class="highlight-list">
+                <li>When your alarm goes off, a new puzzle opens right over the lock screen.</li>
+                <li>There's no snooze button, and the back button is locked while it's ringing.</li>
+                <li>Every time you tap the board, the sound and vibration pause for 15 seconds so you can think. Stop tapping and it starts ringing again.</li>
+                <li>Once you solve the puzzle, the alarm stops.</li>
+            </ul>
+        </section>
+
+        <section class="pa-highlights" aria-labelledby="details-heading">
+            <h2 id="details-heading" class="section-title">Details</h2>
+            <ul class="highlight-list">
+                <li>
+                    Pick Suguru, 6×6 Mini Sudoku, or Random for each alarm. Puzzles are generated on the spot and
+                    always have one solution.
+                </li>
+                <li>
+                    Three difficulty levels (or Random): Easy (~15–30s), Medium (~30–60s), and Hard (~60–90s). Suguru
+                    goes from 4×4 up to 5×6; Mini Sudoku is always 6×6.
+                </li>
+                <li>
+                    Includes region highlighting, conflict checks, Undo, Reset, and a Practice mode so you can try
+                    puzzles while you're actually awake.
+                </li>
+                <li>
+                    Survives phone reboots and uses Material You colors, light and dark themes, and a monochrome
+                    launcher icon.
+                </li>
+                <li>
+                    Available in 9 languages: English, Dutch, German, French, Spanish, Italian, Portuguese, Japanese,
+                    and Indonesian. Works with Android's per-app language setting.
+                </li>
+                <li>
+                    Completely offline. Everything stays in a local SQLite database, with no internet permission, no
+                    tracking, and no Google Play Services. Works on stock Android, GrapheneOS, and LineageOS.
+                </li>
+            </ul>
+        </section>
+
+        <p class="pa-meta">
+            <a href="/apps/puzzle-alarm/privacy">Privacy Policy</a>
+        </p>
     </div>
-
-    <!-- Native Top-Layer Lightbox Dialog -->
-    <dialog id="shot-lightbox" closedby="any" aria-labelledby="lightbox-title" class="lightbox-dialog">
-        <div class="lightbox-shell">
-            <header class="lightbox-head">
-                <div>
-                    <h2 id="lightbox-title" class="lightbox-title">Screenshot</h2>
-                    <p id="lightbox-caption" class="lightbox-caption"></p>
-                </div>
-                <button
-                    type="button"
-                    class="lightbox-close"
-                    commandfor="shot-lightbox"
-                    command="close"
-                    aria-label="Close screenshot preview"
-                    title="Close (Esc)"
-                >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M18 6 6 18"></path>
-                        <path d="m6 6 12 12"></path>
-                    </svg>
-                </button>
-            </header>
-
-            <div class="lightbox-stage">
-                <button type="button" class="lightbox-nav" id="lightbox-prev" aria-label="Previous screenshot">
-                    ←
-                </button>
-                <img id="lightbox-img" src="" alt="" class="lightbox-img" />
-                <button type="button" class="lightbox-nav" id="lightbox-next" aria-label="Next screenshot">
-                    →
-                </button>
-            </div>
-        </div>
-    </dialog>
 </BaseLayout>
 
 <script>
-    // 1. Lightbox
-    const dialog = document.getElementById('shot-lightbox') as HTMLDialogElement | null;
-    const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
-    const titleEl = document.getElementById('lightbox-title');
-    const captionEl = document.getElementById('lightbox-caption');
-    const prevBtn = document.getElementById('lightbox-prev');
-    const nextBtn = document.getElementById('lightbox-next');
-    const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lightbox-index]'));
+    // 1. Screenshot shelf (scroll-snap controls and settled announcements)
+    const shelfTrack = document.getElementById('pa-gallery');
+    const shelfPrev = document.getElementById('shelf-prev') as HTMLButtonElement | null;
+    const shelfNext = document.getElementById('shelf-next') as HTMLButtonElement | null;
+    const shelfStatus = document.getElementById('pa-shelf-status');
+    const shelfSlides = shelfTrack ? Array.from(shelfTrack.querySelectorAll<HTMLElement>('.pa-slide')) : [];
 
-    if (dialog && imgEl && triggers.length > 0) {
-        const slides = triggers.map((btn) => {
-            const img = btn.querySelector('img');
-            return {
-                src: img?.currentSrc || img?.src || '',
-                alt: img?.alt || '',
-                title: btn.dataset.title || '',
-                caption: btn.dataset.caption || '',
-            };
-        });
+    if (shelfTrack && shelfSlides.length > 0) {
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const supportsScrollEnd = 'onscrollend' in window;
+        let settledIdx = 0;
+        let hasInteracted = false;
+        let scrollRaf = 0;
+        let settleTimer = 0;
 
-        let current = 0;
-
-        const showSlide = (idx: number) => {
-            current = ((idx % slides.length) + slides.length) % slides.length;
-            const slide = slides[current];
-            imgEl.src = slide.src;
-            imgEl.alt = slide.alt;
-            if (titleEl) titleEl.textContent = `${slide.title} (${current + 1}/${slides.length})`;
-            if (captionEl) captionEl.textContent = slide.caption;
+        const getScrollPaddingStart = () => {
+            const val = parseFloat(getComputedStyle(shelfTrack).scrollPaddingInlineStart);
+            return Number.isFinite(val) ? val : 0;
         };
 
-        triggers.forEach((btn, i) => {
-            btn.addEventListener('click', () => {
-                showSlide(i);
-                dialog.showModal();
-            });
-        });
-
-        prevBtn?.addEventListener('click', () => showSlide(current - 1));
-        nextBtn?.addEventListener('click', () => showSlide(current + 1));
-
-        dialog.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                showSlide(current - 1);
-            } else if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                showSlide(current + 1);
+        const getNearestIndex = () => {
+            const maxScroll = Math.max(0, shelfTrack.scrollWidth - shelfTrack.clientWidth);
+            if (maxScroll > 0 && shelfTrack.scrollLeft >= maxScroll - 2) {
+                return shelfSlides.length - 1;
             }
-        });
+            const pad = getScrollPaddingStart();
+            let nearest = 0;
+            let bestDist = Infinity;
+            shelfSlides.forEach((slide, i) => {
+                const dist = Math.abs(slide.offsetLeft - pad - shelfTrack.scrollLeft);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    nearest = i;
+                }
+            });
+            return nearest;
+        };
+
+        const syncButtons = () => {
+            const maxScroll = Math.max(0, shelfTrack.scrollWidth - shelfTrack.clientWidth);
+            const atStart = shelfTrack.scrollLeft <= 2;
+            const atEnd = maxScroll <= 2 || shelfTrack.scrollLeft >= maxScroll - 2;
+
+            if (shelfPrev) {
+                const wasFocused = document.activeElement === shelfPrev;
+                shelfPrev.disabled = atStart;
+                if (atStart && wasFocused && shelfNext && !atEnd) shelfNext.focus();
+            }
+            if (shelfNext) {
+                const wasFocused = document.activeElement === shelfNext;
+                shelfNext.disabled = atEnd;
+                if (atEnd && wasFocused && shelfPrev && !atStart) shelfPrev.focus();
+            }
+        };
+
+        const handleSettle = () => {
+            const idx = getNearestIndex();
+            syncButtons();
+            if (hasInteracted && idx !== settledIdx && shelfStatus) {
+                const label = shelfSlides[idx]?.getAttribute('aria-label') || `${idx + 1} of ${shelfSlides.length}`;
+                shelfStatus.textContent = `Screenshot ${label}`;
+            }
+            settledIdx = idx;
+        };
+
+        const stepBy = (dir: -1 | 1) => {
+            hasInteracted = true;
+            const gap = parseFloat(getComputedStyle(shelfTrack).columnGap) || 12;
+            const step = (shelfSlides[0]?.getBoundingClientRect().width || 220) + gap;
+            shelfTrack.scrollBy({
+                left: dir * step,
+                behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+            });
+            if (reducedMotionQuery.matches) handleSettle();
+        };
+
+        shelfPrev?.addEventListener('click', () => stepBy(-1));
+        shelfNext?.addEventListener('click', () => stepBy(1));
+
+        shelfTrack.addEventListener(
+            'scroll',
+            () => {
+                hasInteracted = true;
+                if (!scrollRaf) {
+                    scrollRaf = requestAnimationFrame(() => {
+                        scrollRaf = 0;
+                        syncButtons();
+                    });
+                }
+                if (!supportsScrollEnd) {
+                    window.clearTimeout(settleTimer);
+                    settleTimer = window.setTimeout(handleSettle, 120);
+                }
+            },
+            { passive: true }
+        );
+
+        if (supportsScrollEnd) {
+            shelfTrack.addEventListener('scrollend', handleSettle);
+        }
+
+        window.addEventListener('resize', syncButtons, { passive: true });
+        syncButtons();
     }
 
     // 2. Email signup form with :user-invalid + ARIA sync (UI mockup)
@@ -287,7 +359,14 @@ const screenshots = [
 <style>
     .pa-page {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 2.25rem;
+    }
+
+    @media (width < 640px) {
+        .pa-page {
+            gap: 1.5rem;
+        }
     }
 
     .pa-hero {
@@ -296,8 +375,7 @@ const screenshots = [
     }
 
     .back-link {
-        font-family: var(--font-mono);
-        font-size: 0.8rem;
+        font-size: 0.86rem;
         color: var(--text-muted);
         text-decoration: none;
         justify-self: start;
@@ -355,48 +433,136 @@ const screenshots = [
 
     .pa-meta {
         margin: 0;
-        font-family: var(--font-mono);
-        font-size: 0.78rem;
+        font-size: 0.86rem;
         color: var(--text-muted);
     }
 
-    /* Clean 4-up screenshot strip */
-    .pa-gallery {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.75rem;
+    /* Swipeable screenshot shelf */
+    .pa-shelf {
+        position: relative;
+        min-width: 0;
     }
 
-    @media (width < 580px) {
-        .pa-gallery {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+    .pa-gallery {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        touch-action: manipulation;
+        padding-block: 0.25rem;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
         }
     }
 
-    .shot-trigger {
-        padding: 0;
+    @media (prefers-reduced-motion: no-preference) {
+        .pa-gallery {
+            scroll-behavior: smooth;
+        }
+    }
+
+    @media (width < 782px) {
+        .pa-gallery {
+            margin-inline: -1rem;
+            padding-inline: 1rem;
+            scroll-padding-inline: 1rem;
+        }
+    }
+
+    @media (width < 480px) {
+        .pa-gallery {
+            margin-inline: -0.75rem;
+            padding-inline: 0.75rem;
+            scroll-padding-inline: 0.75rem;
+        }
+    }
+
+    .pa-slide {
+        flex: 0 0 13.25rem;
+        scroll-snap-align: start;
+    }
+
+    @media (width < 782px) {
+        .pa-slide {
+            flex-basis: clamp(12.25rem, 34vw, 13.75rem);
+        }
+    }
+
+    @media (width < 640px) {
+        .pa-slide {
+            flex-basis: min(52vw, 12.5rem);
+        }
+    }
+
+    .shot-frame {
+        margin: 0;
         border: 2px solid var(--border-strong);
         border-radius: 1rem;
         overflow: hidden;
         background: var(--surface-crust);
-        cursor: zoom-in;
-        transition: transform 0.2s ease, border-color 0.16s ease;
 
         & img {
             width: 100%;
             display: block;
         }
+    }
 
-        &:hover {
-            transform: translateY(-3px);
+    .shelf-controls {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 0.45rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .shelf-nav {
+        pointer-events: auto;
+        display: grid;
+        place-items: center;
+        inline-size: 2.25rem;
+        block-size: 2.25rem;
+        padding: 0;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: color-mix(in oklch, var(--surface-paper) 90%, transparent);
+        backdrop-filter: blur(8px);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-md);
+        cursor: pointer;
+        touch-action: manipulation;
+        transition:
+            opacity 0.16s ease,
+            border-color 0.16s ease,
+            color 0.16s ease,
+            background-color 0.16s ease;
+
+        &:hover:not(:disabled) {
             border-color: var(--accent);
+            color: var(--accent);
+            background: var(--surface-paper);
+        }
+
+        &:disabled {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .shelf-controls {
+            display: none;
         }
     }
 
     @media (scripting: none) {
-        .shot-trigger {
-            cursor: default;
-            pointer-events: none;
+        .pa-gallery {
+            scrollbar-width: thin;
         }
     }
 
@@ -507,123 +673,7 @@ const screenshots = [
 
     .signup-status {
         margin: 0.25rem 0 0;
-        font-family: var(--font-mono);
-        font-size: 0.8rem;
-        color: var(--color-green);
-    }
-
-    .lightbox-close {
-        display: grid;
-        place-items: center;
-        flex-shrink: 0;
-        inline-size: 2rem;
-        block-size: 2rem;
-        padding: 0;
-        border-radius: var(--radius-sm);
-        border: 1px solid transparent;
-        background: transparent;
-        color: var(--text-muted);
-        cursor: pointer;
-        transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-
-        &:hover {
-            color: var(--text-primary);
-            background: var(--surface-mantle);
-            border-color: var(--border-subtle);
-        }
-    }
-
-    /* Lightbox Dialog */
-    .lightbox-dialog {
-        width: min(calc(100vw - 2rem), 42rem);
-        max-block-size: 92svh;
-        overflow: hidden;
-    }
-
-    .lightbox-shell {
-        display: grid;
-        grid-template-rows: auto 1fr;
-    }
-
-    .lightbox-head {
-        display: flex;
-        align-items: start;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1rem 1.15rem;
-        border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .lightbox-title {
-        margin: 0;
-        font-family: var(--font-heading);
-        font-size: 1rem;
-        font-weight: 650;
-    }
-
-    .lightbox-caption {
-        margin: 0.2rem 0 0;
         font-size: 0.84rem;
-        color: var(--text-secondary);
-    }
-
-    .lightbox-stage {
-        display: grid;
-        grid-template-columns: auto 1fr auto;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 1.25rem;
-        background: var(--surface-mantle);
-    }
-
-    .lightbox-img {
-        max-block-size: 72svh;
-        max-inline-size: 100%;
-        width: auto;
-        margin-inline: auto;
-        border-radius: 1.25rem;
-        border: 3px solid var(--surface-crust);
-        box-shadow: var(--shadow-lg);
-    }
-
-    .lightbox-nav {
-        width: 2.25rem;
-        height: 2.25rem;
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--border-strong);
-        background: var(--surface-paper);
-        color: var(--text-primary);
-        cursor: pointer;
-        font-family: var(--font-mono);
-
-        &:hover {
-            border-color: var(--accent);
-            background: var(--accent-soft);
-        }
-    }
-
-    @media (width < 520px) {
-        .lightbox-dialog {
-            width: calc(100vw - 1rem);
-        }
-
-        .lightbox-head {
-            padding: 0.8rem 0.9rem;
-        }
-
-        .lightbox-stage {
-            padding: 0.75rem 0.5rem;
-            gap: 0.45rem;
-        }
-
-        .lightbox-nav {
-            width: 2rem;
-            height: 2rem;
-        }
-
-        .lightbox-img {
-            max-block-size: 66svh;
-            border-radius: 0.9rem;
-        }
+        color: var(--color-green);
     }
 </style>
