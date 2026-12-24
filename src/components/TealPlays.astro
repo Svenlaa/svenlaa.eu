@@ -430,4 +430,35 @@ function formatArtistList(artists: string[]): string {
             transform: translate(1px, -1px);
         }
     }
+
+    @media (prefers-contrast: more) {
+        .teal-dot {
+            opacity: 1;
+        }
+
+        .teal-arrow {
+            opacity: 1;
+        }
+
+        .teal-link:hover,
+        .teal-link:focus-visible {
+            text-decoration: underline;
+            text-underline-offset: 0.22em;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .teal-dot {
+            opacity: 1;
+            border: 3px solid CanvasText;
+
+            &[data-live='true'] {
+                border-color: Highlight;
+            }
+        }
+
+        .teal-arrow {
+            opacity: 1;
+        }
+    }
 </style>

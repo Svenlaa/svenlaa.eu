@@ -521,6 +521,22 @@ import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
         color: var(--text-secondary);
     }
 
+    @media (prefers-contrast: more) {
+        .app-row {
+            border-block-end-color: var(--border-strong);
+        }
+
+        .loggo-user--sven {
+            background: none;
+            -webkit-text-fill-color: currentColor;
+            color: var(--color-green);
+        }
+
+        .loggo-admin-tag {
+            border-width: 1.5px;
+        }
+    }
+
     @media (forced-colors: active) {
         .loggo-card {
             border-color: CanvasText;

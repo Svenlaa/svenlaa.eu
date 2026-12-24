@@ -192,7 +192,29 @@ function isActive(href: string): boolean {
         z-index: 1;
     }
 
+    @media (prefers-contrast: more) {
+        .site-header {
+            background: var(--surface-base);
+            backdrop-filter: none;
+            border-bottom: 1.5px solid var(--border-strong);
+        }
+
+        .site-nav::before {
+            border: 1px solid var(--border-strong);
+        }
+
+        .nav-link.is-active .nav-bg {
+            border: 1.5px solid var(--accent);
+        }
+    }
+
     @media (forced-colors: active) {
+        .site-header {
+            background: Canvas;
+            backdrop-filter: none;
+            border-bottom-color: CanvasText;
+        }
+
         .site-nav::before {
             background: transparent;
             border: 1px solid CanvasText;

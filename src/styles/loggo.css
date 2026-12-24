@@ -566,3 +566,64 @@
             transition: none;
         }
     }
+
+    @media (prefers-contrast: more) {
+        .loggo-input {
+            border-width: 1.5px;
+
+            &:focus {
+                outline: 3px solid var(--accent);
+                outline-offset: 2px;
+                box-shadow: none;
+            }
+        }
+
+        .loggo-btn {
+            border-width: 1.5px;
+
+            &:disabled {
+                opacity: 0.78;
+            }
+        }
+
+        .loggo-btn--danger {
+            border-color: var(--color-red);
+        }
+
+        .loggo-gif-dialog {
+            border-width: 2px;
+        }
+
+        .loggo-page .status:target {
+            outline-width: 2px;
+        }
+
+        .loggo-page .action-button {
+            border: 1.5px solid var(--border-strong);
+
+            &.danger {
+                border-color: var(--color-red);
+            }
+        }
+    }
+
+    @media (forced-colors: active) {
+        .loggo-input:focus {
+            outline: 2px solid Highlight;
+            outline-offset: 2px;
+            box-shadow: none;
+        }
+
+        .loggo-btn,
+        .loggo-page .action-button {
+            border: 1px solid ButtonBorder;
+        }
+
+        .loggo-btn--primary {
+            border: 2px solid Highlight;
+        }
+
+        .loggo-page .status .post-title::before {
+            border: 1px solid CanvasText;
+        }
+    }

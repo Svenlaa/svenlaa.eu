@@ -166,17 +166,24 @@ export async function closeDialogSmoothly(dialog: HTMLDialogElement) {
 document.querySelectorAll<HTMLDialogElement>('dialog[closedby="any"]').forEach((dialog) => {
     // Fallback for browsers without native closedBy (e.g. Safari)
     if (!('closedBy' in HTMLDialogElement.prototype)) {
-        dialog.addEventListener('click', (event) => {
-            if (event.target !== dialog) return;
+        const isOutside = (event: PointerEvent) => {
             const rect = dialog.getBoundingClientRect();
-            const inside =
-                rect.top <= event.clientY &&
-                event.clientY <= rect.top + rect.height &&
-                rect.left <= event.clientX &&
-                event.clientX <= rect.left + rect.width;
-            if (!inside) {
+            return (
+                event.clientX < rect.left ||
+                event.clientX > rect.right ||
+                event.clientY < rect.top ||
+                event.clientY > rect.bottom
+            );
+        };
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (event) => {
+            pressedOutside = isOutside(event);
+        });
+        dialog.addEventListener('pointerup', (event) => {
+            if (pressedOutside && isOutside(event)) {
                 closeDialogSmoothly(dialog);
             }
+            pressedOutside = false;
         });
     }
 

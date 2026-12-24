@@ -795,4 +795,51 @@ const parsed = parseBskyPostRef(bskyPost);
             padding-inline-start: 0.85rem;
         }
     }
+
+    @media (prefers-contrast: more) {
+        .bsky-comments {
+            border-top-color: var(--border-strong);
+        }
+
+        .bsky-count {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .bsky-reply-btn {
+            border-width: 1.5px;
+        }
+
+        .bsky-empty-card {
+            background: var(--surface-paper);
+            border: 1.5px dashed var(--border-strong);
+        }
+
+        .bsky-thread :global(.bsky-op-badge) {
+            border: 1px solid var(--accent);
+        }
+
+        .bsky-thread :global(.bsky-action-btn) {
+            border: 1.5px solid var(--border-strong);
+        }
+
+        .bsky-thread :global(.bsky-replies) {
+            border-inline-start: 2px solid var(--border-strong);
+        }
+    }
+
+    @media (forced-colors: active) {
+        .bsky-reply-btn,
+        .bsky-thread :global(.bsky-action-btn) {
+            border: 1px solid ButtonBorder;
+        }
+
+        .bsky-thread :global(.bsky-op-badge) {
+            border: 1px solid Highlight;
+        }
+
+        .bsky-thread :global(.bsky-replies) {
+            border-inline-start-color: CanvasText;
+        }
+    }
 </style>

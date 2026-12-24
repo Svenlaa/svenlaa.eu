@@ -84,4 +84,14 @@ import { SITE } from '../../../data/site';
         font-size: 0.86rem;
         color: var(--text-muted);
     }
+
+    @media (prefers-contrast: more) {
+        .privacy-header {
+            border-bottom-color: var(--border-strong);
+        }
+
+        .crumb-sep {
+            opacity: 1;
+        }
+    }
 </style>

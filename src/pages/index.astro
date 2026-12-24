@@ -847,4 +847,30 @@ const getTanukiShade = (ch: string) =>
         color: var(--text-muted);
         transition: color 0.14s ease;
     }
+
+    @media (prefers-contrast: more) {
+        .hero-avatar {
+            border-width: 2px;
+        }
+
+        .app-feature {
+            border-block-color: var(--border-strong);
+        }
+
+        .social-row:hover .egg-char {
+            color: var(--social-accent);
+        }
+
+        .social-row[data-egg='signal']:hover .social-arrow {
+            color: var(--text-primary);
+        }
+    }
+
+    @media (forced-colors: active) {
+        .social-row:hover .egg-in,
+        .social-row[data-egg='rss']:hover .egg-rss {
+            background: Highlight;
+            color: HighlightText;
+        }
+    }
 </style>

@@ -59,34 +59,50 @@ const feedUrl = `${SITE.url}/feed.xml`;
     <!-- Modal Dialog: Browser Platform Colophon -->
     <dialog id="under-the-hood" closedby="any" aria-labelledby="colophon-title" class="colophon-dialog">
         <div class="colophon-inner">
-            <header class="colophon-head">
-                <h2 id="colophon-title" class="popover-title">Under the hood</h2>
-                <button
-                    type="button"
-                    class="colophon-close"
-                    commandfor="under-the-hood"
-                    command="close"
-                    aria-label="Close colophon"
-                >
-                    Esc
-                </button>
-            </header>
-            <p class="popover-desc js-only">
-                Native web platform features active in your current browser:
-            </p>
-            <p class="popover-desc no-js-only">
-                JavaScript is disabled - native HTML and CSS features are still active.
-            </p>
-            <ul class="platform-checks js-only" id="platform-checks">
-                <li data-cap="view-transition"><span>Cross-document View Transitions</span><em class="cap-status">...</em></li>
-                <li data-cap="speculation"><span>Speculation Rules</span><em class="cap-status">...</em></li>
-                <li data-cap="light-dark"><span>CSS <code>light-dark()</code></span><em class="cap-status">...</em></li>
-                <li data-cap="anchor"><span>CSS Anchor Positioning</span><em class="cap-status">...</em></li>
-                <li data-cap="invokers"><span>Invoker Commands</span><em class="cap-status">...</em></li>
-                <li data-cap="scroll-driven"><span>Scroll-Driven Animations</span><em class="cap-status">...</em></li>
-                <li data-cap="highlights"><span>CSS Custom Highlight API</span><em class="cap-status">...</em></li>
-                <li data-cap="temporal"><span><code>Temporal</code> API</span><em class="cap-status">...</em></li>
-            </ul>
+            <div class="colophon-body">
+                <header class="colophon-head">
+                    <div class="colophon-heading">
+                        <h2 id="colophon-title" class="colophon-title">Under the hood</h2>
+                        <p class="colophon-desc js-only">
+                            Web platform features active in your browser
+                        </p>
+                        <p class="colophon-desc no-js-only">
+                            JavaScript is disabled — native HTML &amp; CSS features stay active
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        class="colophon-close"
+                        commandfor="under-the-hood"
+                        command="close"
+                        aria-label="Close"
+                        autofocus
+                    >
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M4 4l8 8M12 4l-8 8"></path>
+                        </svg>
+                    </button>
+                </header>
+                <ul class="platform-checks js-only" id="platform-checks">
+                    <li data-cap="view-transition"><span>Cross-document View Transitions</span><em class="cap-status">...</em></li>
+                    <li data-cap="speculation"><span>Speculation Rules</span><em class="cap-status">...</em></li>
+                    <li data-cap="light-dark"><span>CSS <code>light-dark()</code></span><em class="cap-status">...</em></li>
+                    <li data-cap="anchor"><span>CSS Anchor Positioning</span><em class="cap-status">...</em></li>
+                    <li data-cap="invokers"><span>Invoker Commands</span><em class="cap-status">...</em></li>
+                    <li data-cap="scroll-driven"><span>Scroll-Driven Animations</span><em class="cap-status">...</em></li>
+                    <li data-cap="highlights"><span>CSS Custom Highlight API</span><em class="cap-status">...</em></li>
+                    <li data-cap="temporal"><span><code>Temporal</code> API</span><em class="cap-status">...</em></li>
+                </ul>
+            </div>
             <footer class="colophon-build">
                 <span>
                     Built <time datetime={BUILD_INFO.builtAtIso} title={BUILD_INFO.builtAtIso}>{BUILD_INFO.builtAtDisplay}</time>
@@ -252,35 +268,68 @@ const feedUrl = `${SITE.url}/feed.xml`;
     }
 
     .colophon-dialog {
-        width: min(calc(100vw - 2rem), 26rem);
+        width: min(calc(100vw - 2rem), 25rem);
+        max-block-size: calc(100dvb - 2rem);
+        overflow: auto;
     }
 
     .colophon-inner {
-        padding: 1.1rem 1.2rem;
         display: grid;
-        gap: 0.7rem;
+    }
+
+    .colophon-body {
+        padding: 1.25rem 1.35rem 0.9rem;
+        display: grid;
+        gap: 0.95rem;
     }
 
     .colophon-head {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
-        gap: 1rem;
+        gap: 0.75rem;
+    }
+
+    .colophon-heading {
+        display: grid;
+        gap: 0.2rem;
+    }
+
+    .colophon-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 1rem;
+        font-weight: 650;
+        line-height: 1.3;
+    }
+
+    .colophon-desc {
+        margin: 0;
+        font-size: 0.83rem;
+        color: var(--text-muted);
+        line-height: 1.45;
     }
 
     .colophon-close {
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        padding: 0.18rem 0.45rem;
-        border-radius: 0.3rem;
-        border: 1px solid var(--border-subtle);
-        background: var(--surface-mantle);
+        flex-shrink: 0;
+        display: inline-grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        margin: -0.25rem -0.35rem 0 0;
+        padding: 0;
+        border: none;
+        border-radius: var(--radius-sm);
+        background: transparent;
         color: var(--text-muted);
         cursor: pointer;
+        transition:
+            background-color 0.14s ease,
+            color 0.14s ease;
 
         &:hover {
+            background: var(--surface-mantle);
             color: var(--text-primary);
-            border-color: var(--border-strong);
         }
     }
 
@@ -289,13 +338,6 @@ const feedUrl = `${SITE.url}/feed.xml`;
         font-family: var(--font-heading);
         font-size: 0.96rem;
         font-weight: 650;
-    }
-
-    .popover-desc {
-        margin: 0;
-        font-size: 0.84rem;
-        color: var(--text-secondary);
-        line-height: 1.5;
     }
 
     .popover-row {
@@ -329,29 +371,55 @@ const feedUrl = `${SITE.url}/feed.xml`;
         margin: 0;
         padding: 0;
         display: grid;
-        font-size: 0.84rem;
+        font-size: 0.85rem;
 
         & li {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
-            padding: 0.42rem 0;
+            padding: 0.48rem 0;
             border-bottom: 1px solid var(--border-subtle);
 
             &:last-child {
                 border-bottom: none;
+                padding-bottom: 0.15rem;
             }
+        }
+
+        & code {
+            font-size: 0.88em;
+            padding: 0;
+            background: none;
+            border: none;
+            border-radius: 0;
         }
     }
 
     .cap-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.38rem;
+        flex-shrink: 0;
+        font-family: var(--font-mono);
         font-style: normal;
-        font-size: 0.82rem;
+        font-size: 0.75rem;
         color: var(--text-muted);
+
+        &::before {
+            content: '';
+            width: 0.4rem;
+            height: 0.4rem;
+            border-radius: 999px;
+            background: var(--surface-1);
+        }
 
         &[data-supported='true'] {
             color: var(--color-green);
+
+            &::before {
+                background: var(--color-green);
+            }
         }
     }
 
@@ -361,9 +429,10 @@ const feedUrl = `${SITE.url}/feed.xml`;
         align-items: baseline;
         justify-content: space-between;
         gap: 0.35rem 0.75rem;
-        padding-top: 0.65rem;
+        padding: 0.8rem 1.35rem;
+        background: var(--surface-mantle);
         border-top: 1px solid var(--border-subtle);
-        font-size: 0.8rem;
+        font-size: 0.79rem;
         color: var(--text-muted);
     }
 
@@ -376,6 +445,42 @@ const feedUrl = `${SITE.url}/feed.xml`;
         &:hover {
             color: var(--accent);
             text-decoration: underline;
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .site-footer {
+            border-top-color: var(--border-strong);
+        }
+
+        .ao-link,
+        .footer-link,
+        .build-commit {
+            text-decoration: underline;
+            text-underline-offset: 0.22em;
+        }
+
+        .colophon-close {
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .colophon-build {
+            border-top-color: var(--border-strong);
+        }
+    }
+
+    @media (forced-colors: active) {
+        .colophon-close {
+            border: 1px solid ButtonBorder;
+        }
+
+        .cap-status::before {
+            border: 3px solid CanvasText;
+        }
+
+        .cap-status[data-supported='true']::before {
+            border-color: Highlight;
         }
     }
 </style>

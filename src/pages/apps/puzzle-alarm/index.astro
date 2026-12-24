@@ -799,4 +799,41 @@ const screenshots = [
             color: var(--color-red);
         }
     }
+
+    @media (prefers-contrast: more) {
+        .shelf-nav {
+            background: var(--surface-paper);
+            backdrop-filter: none;
+            border-width: 2px;
+        }
+
+        .signup-surface {
+            border: 1.5px solid var(--border-strong);
+        }
+
+        .field-row .btn:disabled {
+            opacity: 0.8;
+        }
+
+        .field-input {
+            border-width: 1.5px;
+
+            &:is(:user-invalid, .is-invalid-fallback),
+            &:user-valid {
+                border-width: 2px;
+            }
+        }
+    }
+
+    @media (forced-colors: active) {
+        .shelf-nav {
+            background: ButtonFace;
+            backdrop-filter: none;
+            border: 1px solid ButtonBorder;
+        }
+
+        .signup-surface {
+            border: 1px solid CanvasText;
+        }
+    }
 </style>
