@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE } from '../../../data/site';
+---
+
+<BaseLayout
+    title="Early Access Confirmed — Puzzle Alarm"
+    description="You're on the Puzzle Alarm early access list."
+    canonical={`${SITE.url}/apps/puzzle-alarm/thanks`}
+>
+    <meta slot="head" name="robots" content="noindex" />
+
+    <article class="shell--narrow thanks-article">
+        <header class="thanks-header">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="/apps" class="back-link"><span class="vt-inline" style="view-transition-name: vt-apps">Apps</span></a>
+                <span class="crumb-sep" aria-hidden="true">/</span>
+                <a href="/apps/puzzle-alarm" class="back-link"><span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span></a>
+            </nav>
+            <h1 class="thanks-title">You're on the list</h1>
+        </header>
+
+        <div class="prose">
+            <p>
+                Thanks for signing up for Puzzle Alarm early access. I'll send you a Google Play testing invite once the
+                next batch of testers goes out.
+            </p>
+            <p>
+                <a href="/apps/puzzle-alarm">← Back to Puzzle Alarm</a>
+            </p>
+        </div>
+    </article>
+</BaseLayout>
+
+<style>
+    .thanks-article {
+        display: grid;
+        gap: 1.75rem;
+    }
+
+    .thanks-header {
+        display: grid;
+        gap: 0.65rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .breadcrumb {
+        display: flex;
+        align-items: baseline;
+        gap: 0.45rem;
+        font-size: 0.86rem;
+        color: var(--text-muted);
+    }
+
+    .crumb-sep {
+        opacity: 0.55;
+    }
+
+    .back-link {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+
+    .thanks-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.55rem, 3.5vw, 2rem);
+        font-weight: 680;
+        line-height: 1.2;
+    }
+
+    @media (prefers-contrast: more) {
+        .thanks-header {
+            border-bottom-color: var(--border-strong);
+        }
+
+        .crumb-sep {
+            opacity: 1;
+        }
+    }
+</style>

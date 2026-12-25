@@ -1,0 +1,629 @@
+.loggo-page {
+        /* Bridge legacy Catppuccin tokens so custom user-styles.css rules adapt to light & dark */
+        --base: var(--surface-base);
+        --text: var(--text-primary);
+        --mauve: var(--color-mauve);
+        --blue: var(--color-blue);
+        --red: var(--color-red);
+        --green: var(--color-green);
+        --pink: var(--color-pink);
+        --yellow: var(--color-yellow);
+        --purple: var(--color-mauve);
+        --surface-2: var(--border-strong);
+        --surcace-1: var(--border-subtle);
+        --overlay-1: var(--text-muted);
+        --shade-3: var(--surface-base);
+        --minion-red: var(--color-red);
+
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+
+    .loggo-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+    }
+
+    .loggo-breadcrumb {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .loggo-page .back-link {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        justify-self: start;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+
+    .loggo-identity {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+    }
+
+    .loggo-icon {
+        --loggo-icon-bg: var(--surface-crust);
+        --loggo-icon-stroke: var(--border-strong);
+        --loggo-icon-check: var(--surface-base);
+        --loggo-icon-text: var(--text-primary);
+        --loggo-icon-muted: var(--text-muted);
+        width: 3.35rem;
+        height: 3.35rem;
+        border-radius: 22.5%;
+        overflow: hidden;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+
+        & svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    }
+
+    .loggo-heading-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        min-width: 0;
+    }
+
+    .loggo-title-stack {
+        display: grid;
+        align-content: center;
+        min-block-size: 3.35rem;
+        min-width: 0;
+    }
+
+    .loggo-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.55rem, 3.4vw, 1.95rem);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+    }
+
+    /* Auth / Composer Surface */
+    .loggo-surface {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    .loggo-auth-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
+    }
+
+    @media (width < 560px) {
+        .loggo-auth-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .loggo-greeting-wrap {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        margin-top: 0;
+        transition:
+            grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            margin-top 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.22s ease 0.06s;
+
+        &.is-visible {
+            grid-template-rows: 1fr;
+            margin-top: 0.1rem;
+            opacity: 1;
+        }
+    }
+
+    .loggo-greeting {
+        margin: 0;
+        min-height: 0;
+        overflow: hidden;
+        font-family: var(--font-sans);
+        font-size: 0.88rem;
+        line-height: 1.2;
+        color: var(--text-secondary);
+
+        & strong {
+            font-weight: 700;
+        }
+    }
+
+    .loggo-field,
+    .loggo-composer {
+        display: grid;
+        gap: 0.35rem;
+    }
+
+    .loggo-field-label {
+        font-size: 0.85rem;
+        font-weight: 560;
+        color: var(--text-secondary);
+    }
+
+    .loggo-input {
+        width: 100%;
+        min-width: 0;
+        padding: 0.48rem 0.7rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface-paper);
+        color: var(--text-primary);
+        font-size: max(0.95rem, 16px);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+        &:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+    }
+
+    .loggo-auth-actions,
+    .loggo-composer-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.65rem;
+    }
+
+    .loggo-composer-row .loggo-input {
+        flex: 1 1 14rem;
+    }
+
+    .loggo-auth-hint {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+
+        & code {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+        }
+    }
+
+    .loggo-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.48rem 0.9rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface-mantle);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 0.88rem;
+        font-weight: 550;
+        cursor: pointer;
+        transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+
+        &:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    }
+
+    .loggo-btn--primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--surface-base);
+
+        &:hover:not(:disabled) {
+            color: var(--surface-base);
+            background: color-mix(in oklch, var(--accent) 88%, var(--text-primary));
+            border-color: color-mix(in oklch, var(--accent) 88%, var(--text-primary));
+        }
+    }
+
+    .loggo-btn--sm {
+        padding: 0.34rem 0.7rem;
+        font-size: 0.84rem;
+    }
+
+    .loggo-btn--danger {
+        color: var(--color-red);
+        border-color: color-mix(in srgb, var(--color-red) 40%, var(--border-subtle));
+
+        &:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--color-red) 12%, var(--surface-paper));
+            border-color: var(--color-red);
+            color: var(--color-red);
+        }
+    }
+
+    /* Account Burger Menu */
+    .loggo-page .account-dashboard {
+        padding-top: 0.15rem;
+    }
+
+    .loggo-page .account-burger {
+        font-family: var(--font-sans);
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        user-select: none;
+
+        &:hover {
+            color: var(--text-primary);
+        }
+    }
+
+    .loggo-page .account-panel {
+        display: grid;
+        gap: 0.85rem;
+        padding-top: 0.8rem;
+    }
+
+    .loggo-page .account-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .loggo-page .account-settings {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+    }
+
+    .loggo-page .account-settings > label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+    }
+
+    .loggo-page .account-settings input[type="checkbox"] {
+        accent-color: var(--accent);
+        width: 1rem;
+        height: 1rem;
+        cursor: pointer;
+    }
+
+    /* GIF Dialog */
+    .loggo-gif-dialog {
+        width: min(calc(100% - 1.5rem), 26rem);
+        padding: 1rem;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-strong);
+        background: var(--surface-paper);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-lg);
+
+        &::backdrop {
+            background: color-mix(in oklch, #0b0b12 55%, transparent);
+            backdrop-filter: blur(4px);
+        }
+    }
+
+    .loggo-gif-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.85rem;
+        font-family: var(--font-heading);
+        font-size: 0.92rem;
+        font-weight: 600;
+    }
+
+    .loggo-gif-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.6rem;
+
+        & button.gif {
+            padding: 0.5rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--surface-mantle);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: border-color 0.14s ease, transform 0.14s ease;
+
+            &:hover {
+                border-color: var(--accent);
+                transform: translateY(-1px);
+            }
+        }
+    }
+
+    /* Feed Section */
+    .loggo-feed-section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+        min-width: 0;
+    }
+
+    .loggo-feed-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+
+    .loggo-feed-title-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    @keyframes loggo-spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .loggo-spinner {
+        display: inline-flex;
+        font-size: 0.9rem;
+        animation: loggo-spin 1s linear infinite;
+    }
+
+    .loggo-refresh {
+        font-family: var(--font-sans);
+        font-size: 0.92rem;
+        color: var(--accent);
+        background: none;
+        border: none;
+        border-radius: 0.2rem;
+        padding: 0.05rem 0.2rem;
+        cursor: pointer;
+        user-select: none;
+        flex-shrink: 0;
+
+        &:hover {
+            background: var(--accent);
+            color: var(--surface-base);
+        }
+    }
+
+    /* Feed Items */
+    .loggo-feed {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.15rem;
+        min-width: 0;
+    }
+
+    .loggo-page .status {
+        margin: 0;
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 96px;
+        border-radius: var(--radius-sm);
+        transition: background-color 0.18s ease, outline-color 0.18s ease;
+
+        &:target {
+            background: var(--accent-soft);
+            padding: 0.45rem 0.65rem;
+            outline: 1.5px solid var(--accent);
+        }
+
+        & br {
+            display: none;
+        }
+
+        & img {
+            max-inline-size: 100%;
+            height: auto;
+        }
+
+        & img.gif,
+        & img.nogif {
+            margin-top: 0.4rem;
+            border-radius: var(--radius-sm);
+            max-block-size: 120px;
+            width: auto;
+        }
+    }
+
+    .untarget .loggo-page .status:target {
+        background: transparent;
+        outline-color: transparent;
+        padding: 0;
+    }
+
+    .loggo-page .post-title {
+        margin: 0 0 0.12rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3rem;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-family: var(--font-sans);
+        font-size: 1.05rem;
+        font-weight: 400;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+    }
+
+    .loggo-page .status .post-title::before {
+        content: "✓";
+        display: inline-grid;
+        place-items: center;
+        width: 1.1rem;
+        height: 1.1rem;
+        border-radius: 999px;
+        background: var(--color-blue);
+        color: var(--surface-base);
+        font-size: 0.68rem;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .loggo-page .status code {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .loggo-page .status > span[class^="status-"] {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        font-size: 1.02rem;
+        line-height: 1.55;
+        color: var(--text-primary);
+    }
+
+    .loggo-page .at {
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--text-primary);
+
+        &:hover {
+            background: var(--text-primary);
+            color: var(--surface-base);
+            outline: 2px solid var(--text-primary);
+            background-image: none;
+            background-clip: unset;
+            -webkit-text-fill-color: unset;
+        }
+    }
+
+    .loggo-page .user-actions,
+    .loggo-page .actions {
+        margin-top: 0.35rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.32rem;
+    }
+
+    .loggo-page .actions {
+        margin-inline-start: 0.32rem;
+    }
+
+    .loggo-page .action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.1rem 0.42rem;
+        border-radius: 0.25rem;
+        border: 1px solid var(--surface-1);
+        background: var(--surface-0);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        line-height: 1.3;
+        cursor: pointer;
+        transition: border-color 0.14s ease, filter 0.14s ease;
+
+        &:hover {
+            border-color: var(--accent);
+        }
+
+        &.danger {
+            color: var(--color-red);
+            border-color: color-mix(in srgb, var(--color-red) 35%, var(--surface-1));
+
+            &:hover {
+                border-color: var(--color-red);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .loggo-spinner {
+            animation: none;
+        }
+
+        .loggo-greeting-wrap {
+            transition: none;
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .loggo-input {
+            border-width: 1.5px;
+
+            &:focus {
+                outline: 3px solid var(--accent);
+                outline-offset: 2px;
+                box-shadow: none;
+            }
+        }
+
+        .loggo-btn {
+            border-width: 1.5px;
+
+            &:disabled {
+                opacity: 0.78;
+            }
+        }
+
+        .loggo-btn--danger {
+            border-color: var(--color-red);
+        }
+
+        .loggo-gif-dialog {
+            border-width: 2px;
+        }
+
+        .loggo-page .status:target {
+            outline-width: 2px;
+        }
+
+        .loggo-page .action-button {
+            border: 1.5px solid var(--border-strong);
+
+            &.danger {
+                border-color: var(--color-red);
+            }
+        }
+    }
+
+    @media (forced-colors: active) {
+        .loggo-input:focus {
+            outline: 2px solid Highlight;
+            outline-offset: 2px;
+            box-shadow: none;
+        }
+
+        .loggo-btn,
+        .loggo-page .action-button {
+            border: 1px solid ButtonBorder;
+        }
+
+        .loggo-btn--primary {
+            border: 2px solid Highlight;
+        }
+
+        .loggo-page .status .post-title::before {
+            border: 1px solid CanvasText;
+        }
+    }

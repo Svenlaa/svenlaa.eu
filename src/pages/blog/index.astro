@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogArchive from '../../components/BlogArchive.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+---
+
+<BaseLayout
+    title="Blog"
+    description="Thoughts, tech notes, interactive posts, and life updates by Sven Lammertink."
+>
+    <BlogArchive posts={posts} allTags={allTags} />
+</BaseLayout>

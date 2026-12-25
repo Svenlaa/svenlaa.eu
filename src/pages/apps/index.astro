@@ -1,0 +1,589 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import puzzleLogo from '../../assets/puzzle-alarm/logo.png';
+import puzzleHome from '../../assets/puzzle-alarm/home.png';
+import puzzleSuguru from '../../assets/puzzle-alarm/suguru.png';
+---
+
+<BaseLayout title="Apps" description="Android and web apps built by Sven Lammertink.">
+    <div class="shell apps-page">
+        <header class="apps-header">
+            <h1 class="apps-title"><span class="vt-inline" style="view-transition-name: vt-apps">Apps</span></h1>
+        </header>
+
+        <section class="apps-list" aria-label="Available apps">
+            <article class="app-row">
+                <div class="app-row-main">
+                    <a href="/apps/puzzle-alarm" class="app-identity">
+                        <Image
+                            src={puzzleLogo}
+                            alt=""
+                            widths={[104, 208]}
+                            sizes="52px"
+                            class="app-icon"
+                            style="view-transition-name: vt-puzzle-alarm-icon"
+                        />
+                        <div class="app-heading">
+                            <h2 class="app-name">
+                                <span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span>
+                            </h2>
+                            <span class="app-platform app-platform--android" title="Android">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                                    <path
+                                        d="M7.5 9.8 5.6 6.5M16.5 9.8l1.9-3.3"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                    />
+                                    <path
+                                        fill="currentColor"
+                                        fill-rule="evenodd"
+                                        d="M2 18a10 10 0 0 1 20 0H2Zm6.2-5.15a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Zm7.6 0a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Z"
+                                    />
+                                </svg>
+                                <span class="sr-only">Android</span>
+                            </span>
+                        </div>
+                    </a>
+
+                    <p class="app-desc">
+                        An offline alarm clock with no ads. It only stops once you solve a <strong>Suguru</strong> or
+                        <strong>6×6 Mini Sudoku</strong>.
+                    </p>
+
+                    <a href="/apps/puzzle-alarm" class="app-link-primary">More info</a>
+                </div>
+
+                <a href="/apps/puzzle-alarm" class="app-screens" aria-label="View Puzzle Alarm screenshots">
+                    <figure class="app-screen app-screen--left">
+                        <Image
+                            src={puzzleHome}
+                            alt="Puzzle Alarm home screen"
+                            widths={[200, 380]}
+                            sizes="(max-width: 640px) 44vw, 150px"
+                        />
+                    </figure>
+                    <figure class="app-screen app-screen--right">
+                        <Image
+                            src={puzzleSuguru}
+                            alt="Puzzle Alarm Suguru screen"
+                            widths={[200, 380]}
+                            sizes="(max-width: 640px) 44vw, 150px"
+                        />
+                    </figure>
+                </a>
+            </article>
+
+            <article class="app-row">
+                <div class="app-row-main">
+                    <a href="/apps/loggo" class="app-identity do-not-prerender">
+                        <span
+                            class="app-icon app-icon--loggo"
+                            style="view-transition-name: vt-loggo-icon"
+                            aria-hidden="true"
+                        >
+                            <svg viewBox="0 0 52 52" width="52" height="52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="52" height="52" rx="12" fill="var(--loggo-icon-bg)" />
+                                <rect x="9" y="13" width="34" height="26" rx="5" stroke="var(--loggo-icon-stroke)" stroke-width="2.2" />
+                                <circle cx="17" cy="22" r="4.5" fill="var(--color-blue)" />
+                                <path d="M15 22.1L16.4 23.5L19.2 20.5" stroke="var(--loggo-icon-check)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                <rect x="24.5" y="20" width="13.5" height="3.2" rx="1.6" fill="var(--loggo-icon-text)" />
+                                <rect x="13" y="29.5" width="22" height="2.8" rx="1.4" fill="var(--loggo-icon-muted)" />
+                            </svg>
+                        </span>
+                        <div class="app-heading">
+                            <h2 class="app-name">
+                                <span class="vt-inline" style="view-transition-name: vt-loggo">Loggo</span>
+                            </h2>
+                            <span class="app-platform app-platform--web" title="Web app">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    width="18"
+                                    height="18"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="12" cy="12" r="9.5" />
+                                    <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+                                    <path d="M2.5 12h19" />
+                                </svg>
+                                <span class="sr-only">Web app</span>
+                            </span>
+                        </div>
+                    </a>
+
+                    <p class="app-desc">
+                        A federated micro-status web app in the <strong>Logiverse</strong> (an instance of TodePond's
+                        Login). Sign in to post a status, trade sparkly GIFs, and check the live feed across instances.
+                    </p>
+
+                    <a href="/apps/loggo" class="app-link-primary do-not-prerender">Open web app</a>
+                </div>
+
+                <a href="/apps/loggo" class="loggo-preview do-not-prerender" aria-label="Open Loggo web app">
+                    <div class="loggo-card loggo-card--top" aria-hidden="true">
+                        <div class="loggo-card-head">
+                            <span class="loggo-check">
+                                <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+                                    <circle cx="8" cy="8" r="8" fill="var(--color-blue)" />
+                                    <path
+                                        d="M4.8 8.2 7 10.4 11.4 5.8"
+                                        stroke="var(--surface-base)"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </span>
+                            <span class="loggo-user">ari@svenlaa.com</span>
+                        </div>
+                        <p class="loggo-text">we are so logged in rn</p>
+                    </div>
+
+                    <div class="loggo-card loggo-card--mid" aria-hidden="true">
+                        <div class="loggo-card-head">
+                            <span class="loggo-check">
+                                <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+                                    <circle cx="8" cy="8" r="8" fill="var(--color-blue)" />
+                                    <path
+                                        d="M4.8 8.2 7 10.4 11.4 5.8"
+                                        stroke="var(--surface-base)"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </span>
+                            <span class="loggo-user loggo-user--sven">Svenlaa@svenlaa.com</span>
+                        </div>
+                        <p class="loggo-text">
+                            Because of the decentralised nature of the #logiverse, everyone gets a checkmark!
+                        </p>
+                    </div>
+
+                    <div class="loggo-card loggo-card--bot" aria-hidden="true">
+                        <div class="loggo-card-head">
+                            <span class="loggo-check">
+                                <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+                                    <circle cx="8" cy="8" r="8" fill="var(--color-blue)" />
+                                    <path
+                                        d="M4.8 8.2 7 10.4 11.4 5.8"
+                                        stroke="var(--surface-base)"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </span>
+                            <span class="loggo-user loggo-user--tode">TodePond@todepond.com</span>
+                            <span class="loggo-admin-tag">ADMIN</span>
+                        </div>
+                        <p class="loggo-text">please add gifs</p>
+                    </div>
+                </a>
+            </article>
+        </section>
+    </div>
+</BaseLayout>
+
+<style>
+    .apps-page {
+        display: grid;
+        gap: 2.25rem;
+    }
+
+    .apps-header {
+        display: grid;
+        gap: 0.6rem;
+    }
+
+    .apps-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.75rem, 3.8vw, 2.25rem);
+        font-weight: 680;
+        line-height: 1.18;
+        letter-spacing: -0.03em;
+    }
+
+    .apps-list {
+        display: grid;
+    }
+
+    .app-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        gap: 1.75rem;
+        align-items: center;
+        padding-block: 1.75rem;
+        border-block-end: 1px solid var(--border-subtle);
+
+        &:first-child {
+            padding-block-start: 0;
+        }
+    }
+
+    @media (width < 640px) {
+        .app-row {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.35rem;
+        }
+
+        .app-screens {
+            max-inline-size: 16rem;
+        }
+    }
+
+    .app-row-main {
+        display: grid;
+        gap: 0.9rem;
+    }
+
+    .app-identity {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        text-decoration: none;
+        color: inherit;
+        justify-self: start;
+
+        &:hover .app-name {
+            color: var(--accent);
+        }
+    }
+
+    .app-icon {
+        width: 3.25rem;
+        height: 3.25rem;
+        border-radius: 22.5%;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .app-name {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.2rem, 2.2vw, 1.4rem);
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        transition: color 0.15s ease;
+    }
+
+    .app-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 0.5rem;
+    }
+
+    .app-platform {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        & svg {
+            width: 1.15rem;
+            height: 1.15rem;
+            display: block;
+        }
+    }
+
+    .app-platform--android {
+        color: var(--color-green);
+    }
+
+    .app-platform--web {
+        color: var(--color-blue);
+    }
+
+    .app-icon--loggo {
+        --loggo-icon-bg: var(--surface-crust);
+        --loggo-icon-stroke: var(--border-strong);
+        --loggo-icon-check: var(--surface-base);
+        --loggo-icon-text: var(--text-primary);
+        --loggo-icon-muted: var(--text-muted);
+        display: block;
+        overflow: hidden;
+
+        & svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    }
+
+    .app-desc {
+        margin: 0;
+        font-size: 0.96rem;
+        line-height: 1.65;
+        color: var(--text-secondary);
+
+        & strong {
+            color: var(--text-primary);
+            font-weight: 560;
+        }
+    }
+
+    .app-link-primary {
+        justify-self: start;
+        font-size: 0.88rem;
+    }
+
+    .app-screens {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.6rem 0.75rem;
+        text-decoration: none;
+        min-width: 0;
+    }
+
+    .app-screen {
+        margin: 0;
+        width: 54%;
+        border-radius: 1.15rem;
+        overflow: hidden;
+        border: 2px solid var(--border-strong);
+        background: var(--surface-crust);
+        box-shadow: var(--shadow-md);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
+
+        & img {
+            width: 100%;
+            display: block;
+        }
+    }
+
+    .app-screen--left {
+        position: relative;
+        z-index: 1;
+        transform: translateX(0.5rem) rotate(-3.5deg);
+    }
+
+    .app-screen--right {
+        position: relative;
+        z-index: 2;
+        transform: translateX(-0.5rem) translateY(0.25rem) rotate(3.5deg);
+    }
+
+    .app-screens:hover .app-screen {
+        border-color: var(--accent);
+    }
+
+    .app-screens:hover .app-screen--left {
+        transform: translateX(0.15rem) rotate(-5deg);
+    }
+
+    .app-screens:hover .app-screen--right {
+        transform: translateX(-0.15rem) translateY(0.05rem) rotate(5deg);
+    }
+
+    .loggo-preview {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+        padding: 0.55rem 0.6rem;
+        text-decoration: none;
+        color: inherit;
+        min-width: 0;
+    }
+
+    .loggo-card {
+        display: grid;
+        gap: 0.22rem;
+        padding: 0.58rem 0.68rem;
+        border-radius: 0.9rem;
+        corner-shape: squircle;
+        border: 2px solid var(--border-strong);
+        background: var(--surface-paper);
+        box-shadow: var(--shadow-md);
+        transition: border-color 0.16s ease;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition:
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.16s ease;
+        }
+    }
+
+    .loggo-card--top {
+        position: relative;
+        z-index: 1;
+        inline-size: 86%;
+        justify-self: start;
+        padding-block-end: 0.74rem;
+        transform: rotate(-2deg);
+    }
+
+    .loggo-card--mid {
+        position: relative;
+        z-index: 3;
+        inline-size: 92%;
+        justify-self: end;
+        margin-block: -0.22rem;
+        transform: rotate(1.5deg);
+    }
+
+    .loggo-card--bot {
+        position: relative;
+        z-index: 2;
+        inline-size: 94%;
+        justify-self: start;
+        padding-block-start: 0.7rem;
+        transform: translateX(0.15rem) rotate(-1.25deg);
+    }
+
+    .loggo-preview:hover .loggo-card {
+        border-color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .loggo-preview:hover .loggo-card--top {
+            transform: translate(-0.2rem, -0.22rem) rotate(-3.25deg);
+        }
+
+        .loggo-preview:hover .loggo-card--mid {
+            transform: translate(0.22rem, 0) rotate(2.5deg);
+        }
+
+        .loggo-preview:hover .loggo-card--bot {
+            transform: translate(0.12rem, 0.22rem) rotate(-2.4deg);
+        }
+    }
+
+    .loggo-card-head {
+        display: flex;
+        align-items: center;
+        gap: 0.32rem;
+        min-width: 0;
+    }
+
+    .loggo-check {
+        display: block;
+        inline-size: 0.85rem;
+        block-size: 0.85rem;
+        flex-shrink: 0;
+
+        & svg {
+            inline-size: 100%;
+            block-size: 100%;
+            display: block;
+        }
+    }
+
+    .loggo-user {
+        font-family: var(--font-sans);
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .loggo-user--sven {
+        font-family: var(--font-mono);
+        font-size: 0.69rem;
+        background: linear-gradient(to right, var(--color-yellow), var(--color-green) 180%);
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .loggo-user--tode {
+        color: var(--color-green);
+    }
+
+    .loggo-admin-tag {
+        font-family: var(--font-sans);
+        font-size: 0.46rem;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: 0.02em;
+        color: var(--color-green);
+        border: 1px solid var(--color-green);
+        padding: 0.14em 0.3em;
+        flex-shrink: 0;
+    }
+
+    .loggo-text {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 0.73rem;
+        line-height: 1.4;
+        color: var(--text-secondary);
+    }
+
+    @media (prefers-contrast: more) {
+        .app-row {
+            border-block-end-color: var(--border-strong);
+        }
+
+        .loggo-user--sven {
+            background: none;
+            -webkit-text-fill-color: currentColor;
+            color: var(--color-green);
+        }
+
+        .loggo-admin-tag {
+            border-width: 1.5px;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .loggo-card {
+            border-color: CanvasText;
+        }
+
+        .loggo-preview:hover .loggo-card {
+            border-color: Highlight;
+        }
+
+        .loggo-user--sven {
+            background: none;
+            -webkit-text-fill-color: CanvasText;
+            color: CanvasText;
+        }
+
+        .loggo-admin-tag {
+            border-color: CanvasText;
+            color: CanvasText;
+        }
+    }
+
+    @media (width < 640px) {
+        .app-screens {
+            justify-content: center;
+            margin-inline: auto;
+            max-inline-size: 18rem;
+            width: 100%;
+        }
+
+        .loggo-preview {
+            margin-inline: auto;
+            max-inline-size: 18rem;
+            width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .app-screen {
+            transition: none;
+        }
+
+        .app-screens:hover .app-screen--left {
+            transform: translateX(0.5rem) rotate(-3.5deg);
+        }
+
+        .app-screens:hover .app-screen--right {
+            transform: translateX(-0.5rem) translateY(0.25rem) rotate(3.5deg);
+        }
+    }
+</style>

@@ -1,0 +1,264 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+    currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+function isActive(href: string): boolean {
+    const path =
+        currentPath
+            .replace(/\/index\.html$/, '')
+            .replace(/\.html$/, '')
+            .replace(/\/+$/, '') || '/';
+    if (href === '/') return path === '/';
+    return path === href || path.startsWith(`${href}/`);
+}
+---
+
+<header class="site-header">
+    <div class="shell header-inner">
+        <a href="/" class="brand" aria-label={`${SITE.domain} · Home`}>
+            <span class="brand-text">
+                <strong>Svenlaa</strong><span class="brand-tld">.eu</span>
+            </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+            {
+                SITE.nav.map((item) => {
+                    const active = isActive(item.href);
+                    return (
+                        <a
+                            href={item.href}
+                            class:list={['nav-link', { 'is-active': active }]}
+                            aria-current={active ? 'page' : undefined}
+                        >
+                            <span class="nav-bg" aria-hidden="true"></span>
+                            <span class="nav-label">{item.label}</span>
+                        </a>
+                    );
+                })
+            }
+        </nav>
+    </div>
+</header>
+
+<style>
+    .site-header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 40;
+        background: color-mix(in oklch, var(--surface-base) 82%, transparent);
+        backdrop-filter: blur(12px) saturate(140%);
+        border-bottom: 1px solid var(--border-subtle);
+        view-transition-name: site-header;
+    }
+
+    .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        min-block-size: 3.75rem;
+    }
+
+    .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        text-decoration: none;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 0.98rem;
+        letter-spacing: -0.02em;
+
+        &:hover .brand-tld {
+            color: var(--accent);
+        }
+    }
+
+    .brand-text strong {
+        font-weight: 700;
+    }
+
+    .brand-tld {
+        color: var(--text-muted);
+        font-weight: 500;
+        transition: color 0.16s ease;
+    }
+
+    .site-nav {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        gap: 0;
+    }
+
+    .site-nav::before {
+        content: '';
+        position: absolute;
+        position-anchor: --nav-hover;
+        inset-block-start: anchor(self-start);
+        inset-block-end: anchor(self-end);
+        inset-inline-start: anchor(self-start);
+        inset-inline-end: anchor(self-end);
+        border-radius: var(--radius-sm);
+        background: var(--surface-mantle);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 0;
+        transition: opacity 0.16s ease;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .site-nav::before {
+            transition:
+                inset 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.16s ease;
+        }
+    }
+
+    .site-nav:has(.nav-link:hover:not(.is-active))::before,
+    .site-nav:has(.nav-link:focus-visible:not(.is-active)):not(:has(.nav-link:hover))::before {
+        opacity: 1;
+    }
+
+    .nav-link {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        padding: 0.34rem 0.78rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--text-primary);
+        }
+
+        &.is-active {
+            color: var(--accent);
+            font-weight: 600;
+
+            & .nav-bg {
+                opacity: 1;
+                view-transition-name: active-nav-bg;
+            }
+        }
+    }
+
+    .site-nav .nav-link:where(.is-active),
+    .site-nav:where(:not(:has(.is-active))) .nav-link:where(:first-child) {
+        anchor-name: --nav-hover;
+    }
+
+    .site-nav:where(:has(.nav-link:focus-visible)) .nav-link:where(:not(:focus-visible)) {
+        anchor-name: none;
+    }
+
+    .site-nav .nav-link:where(:focus-visible) {
+        anchor-name: --nav-hover;
+    }
+
+    .site-nav:where(:has(.nav-link:hover)) .nav-link:where(:not(:hover)) {
+        anchor-name: none;
+    }
+
+    .site-nav .nav-link:where(:hover) {
+        anchor-name: --nav-hover;
+    }
+
+    .nav-bg {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-sm);
+        background: var(--accent-soft);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .nav-label {
+        position: relative;
+        z-index: 1;
+    }
+
+    @media (prefers-contrast: more) {
+        .site-header {
+            background: var(--surface-base);
+            backdrop-filter: none;
+            border-bottom: 1.5px solid var(--border-strong);
+        }
+
+        .site-nav::before {
+            border: 1px solid var(--border-strong);
+        }
+
+        .nav-link.is-active .nav-bg {
+            border: 1.5px solid var(--accent);
+        }
+    }
+
+    @media (forced-colors: active) {
+        .site-header {
+            background: Canvas;
+            backdrop-filter: none;
+            border-bottom-color: CanvasText;
+        }
+
+        .site-nav::before {
+            background: transparent;
+            border: 1px solid CanvasText;
+        }
+
+        .nav-bg {
+            background: transparent;
+            border: 1.5px solid Highlight;
+        }
+    }
+
+    @supports not (position-anchor: --nav-hover) {
+        .site-nav::before {
+            content: none;
+        }
+
+        .nav-link {
+            transition:
+                color 0.16s ease,
+                background-color 0.16s ease;
+
+            &:not(.is-active):is(:hover, :focus-visible) {
+                background: var(--surface-mantle);
+            }
+        }
+    }
+
+    @media (width < 540px) {
+        .header-inner {
+            gap: 0.4rem;
+            min-block-size: 3.35rem;
+        }
+
+        .brand {
+            font-size: 0.9rem;
+        }
+
+        .site-nav {
+            gap: 0;
+        }
+
+        .nav-link {
+            padding: 0.3rem 0.55rem;
+            font-size: 0.84rem;
+        }
+    }
+</style>

@@ -1,0 +1,486 @@
+---
+import { SITE } from '../data/site';
+import { BUILD_INFO } from '../lib/buildInfo';
+
+const feedUrl = `${SITE.url}/feed.xml`;
+---
+
+<footer class="site-footer" data-tz={SITE.timeZone}>
+    <div class="shell footer-inner">
+        <p class="footer-clock js-only" data-clock-ready="false">
+            <time id="footer-nl-time" title="Sven's local time (Europe/Amsterdam)">&nbsp;</time>
+            <a href="/blog/time-notation" class="ao-link" title="Read about A/O time notation">
+                <span id="footer-ao-time">&nbsp;</span>
+            </a>
+        </p>
+
+        <nav class="footer-links" aria-label="Footer links">
+            <button
+                type="button"
+                class="footer-link"
+                commandfor="rss-popover"
+                command="toggle-popover"
+            >
+                RSS
+            </button>
+            <button
+                type="button"
+                class="footer-link"
+                commandfor="under-the-hood"
+                command="show-modal"
+            >
+                Under the hood
+            </button>
+            <a href={SITE.repoUrl} class="footer-link">
+                Source <span aria-hidden="true">↗</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Anchored Popover: RSS Quick Subscribe (no backdrop dim) -->
+    <div id="rss-popover" popover="auto" class="anchored-popover anchored-popover--up footer-popover">
+        <div class="popover-inner">
+            <p class="popover-title">RSS Feed</p>
+            <div class="popover-row">
+                <code class="rss-url">{feedUrl}</code>
+                <button
+                    type="button"
+                    class="btn btn--primary btn-xs js-only"
+                    data-copy-text={feedUrl}
+                    data-copied-label="Copied!"
+                >
+                    Copy
+                </button>
+            </div>
+            <a href="/feed.xml" class="popover-more do-not-prerender">Open feed</a>
+        </div>
+    </div>
+
+    <!-- Modal Dialog: Browser Platform Colophon -->
+    <dialog id="under-the-hood" closedby="any" aria-labelledby="colophon-title" class="colophon-dialog">
+        <div class="colophon-inner">
+            <div class="colophon-body">
+                <header class="colophon-head">
+                    <div class="colophon-heading">
+                        <h2 id="colophon-title" class="colophon-title">Under the hood</h2>
+                        <p class="colophon-desc js-only">
+                            Web platform features active in your browser
+                        </p>
+                        <p class="colophon-desc no-js-only">
+                            JavaScript is disabled — native HTML &amp; CSS features stay active
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        class="colophon-close"
+                        commandfor="under-the-hood"
+                        command="close"
+                        aria-label="Close"
+                        autofocus
+                    >
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M4 4l8 8M12 4l-8 8"></path>
+                        </svg>
+                    </button>
+                </header>
+                <ul class="platform-checks js-only" id="platform-checks">
+                    <li data-cap="view-transition"><span>Cross-document View Transitions</span><em class="cap-status">...</em></li>
+                    <li data-cap="speculation"><span>Speculation Rules</span><em class="cap-status">...</em></li>
+                    <li data-cap="light-dark"><span>CSS <code>light-dark()</code></span><em class="cap-status">...</em></li>
+                    <li data-cap="anchor"><span>CSS Anchor Positioning</span><em class="cap-status">...</em></li>
+                    <li data-cap="invokers"><span>Invoker Commands</span><em class="cap-status">...</em></li>
+                    <li data-cap="scroll-driven"><span>Scroll-Driven Animations</span><em class="cap-status">...</em></li>
+                    <li data-cap="highlights"><span>CSS Custom Highlight API</span><em class="cap-status">...</em></li>
+                    <li data-cap="temporal"><span><code>Temporal</code> API</span><em class="cap-status">...</em></li>
+                </ul>
+            </div>
+            <footer class="colophon-build">
+                <span>
+                    Built <time datetime={BUILD_INFO.builtAtIso} title={BUILD_INFO.builtAtIso}>{BUILD_INFO.builtAtDisplay}</time>
+                </span>
+                {
+                    BUILD_INFO.commitShort && BUILD_INFO.commitUrl && (
+                        <a
+                            href={BUILD_INFO.commitUrl}
+                            class="build-commit"
+                            title={`Commit ${BUILD_INFO.commitSha}`}
+                        >
+                            {BUILD_INFO.commitShort} <span aria-hidden="true">↗</span>
+                        </a>
+                    )
+                }
+            </footer>
+        </div>
+    </dialog>
+</footer>
+
+<script>
+    function updateFooterClock() {
+        const footer = document.querySelector<HTMLElement>('.site-footer');
+        const nlEl = document.getElementById('footer-nl-time');
+        const aoEl = document.getElementById('footer-ao-time');
+        if (!nlEl || !aoEl) return;
+
+        const timeZone = footer?.dataset.tz || 'Europe/Amsterdam';
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat('en-GB', {
+            timeZone,
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+            timeZoneName: 'short',
+        }).formatToParts(now);
+
+        const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
+        const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
+        const tzName = parts.find((p) => p.type === 'timeZoneName')?.value ?? 'CET';
+        nlEl.textContent = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${tzName}`;
+
+        const mins = hour * 60 + minute - 7 * 60;
+        const wrapped = mins < 0 ? mins + 1440 : mins;
+        aoEl.textContent = `${wrapped >= 1000 ? 'O' : 'A'}${String(wrapped % 1000).padStart(3, '0')}`;
+
+        const clockEl = nlEl.closest<HTMLElement>('.footer-clock');
+        if (clockEl) clockEl.dataset.clockReady = 'true';
+    }
+
+    let clockTimer: number | undefined;
+    const startClock = () => {
+        updateFooterClock();
+        if (clockTimer === undefined) {
+            clockTimer = window.setInterval(updateFooterClock, 15000);
+        }
+    };
+    const stopClock = () => {
+        if (clockTimer !== undefined) {
+            window.clearInterval(clockTimer);
+            clockTimer = undefined;
+        }
+    };
+
+    startClock();
+    window.addEventListener('pagehide', stopClock);
+    window.addEventListener('pageshow', startClock);
+
+    const checksRoot = document.getElementById('platform-checks');
+    if (checksRoot) {
+        const results: Record<string, boolean> = {
+            'view-transition': 'onpagereveal' in window,
+            speculation: Boolean((HTMLScriptElement as any).supports?.('speculationrules')),
+            'light-dark': Boolean(CSS.supports?.('color: light-dark(white, black)')),
+            anchor: Boolean(CSS.supports?.('position-area: block-end')),
+            invokers: 'commandForElement' in HTMLButtonElement.prototype,
+            'scroll-driven': Boolean(CSS.supports?.('animation-timeline: scroll()')),
+            highlights: Boolean((CSS as any).highlights),
+            temporal: typeof (globalThis as any).Temporal !== 'undefined',
+        };
+
+        checksRoot.querySelectorAll<HTMLLIElement>('li[data-cap]').forEach((li) => {
+            const key = li.dataset.cap ?? '';
+            const supported = Boolean(results[key]);
+            const status = li.querySelector('.cap-status');
+            if (status) {
+                status.textContent = supported ? 'native' : 'fallback';
+                status.setAttribute('data-supported', String(supported));
+            }
+        });
+    }
+</script>
+
+<style>
+    .site-footer {
+        border-top: 1px solid var(--border-subtle);
+        padding-block: 1.5rem 2rem;
+    }
+
+    .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6rem 1.5rem;
+    }
+
+    .footer-clock {
+        margin: 0;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+        opacity: 0;
+        transition: opacity 0.14s ease;
+
+        &[data-clock-ready='true'] {
+            opacity: 1;
+        }
+    }
+
+    .ao-link {
+        color: var(--accent);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.4rem 1.15rem;
+    }
+
+    .footer-link {
+        font-size: 0.85rem;
+        padding: 0.15rem 0;
+        border: none;
+        background: none;
+        color: var(--text-secondary);
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+    }
+
+    .footer-popover {
+        width: min(calc(100vw - 2rem), 21rem);
+    }
+
+    .popover-inner {
+        padding: 0.95rem 1.05rem;
+        display: grid;
+        gap: 0.6rem;
+    }
+
+    .colophon-dialog {
+        width: min(calc(100vw - 2rem), 25rem);
+        max-block-size: calc(100dvb - 2rem);
+        overflow: auto;
+    }
+
+    .colophon-inner {
+        display: grid;
+    }
+
+    .colophon-body {
+        padding: 1.25rem 1.35rem 0.9rem;
+        display: grid;
+        gap: 0.95rem;
+    }
+
+    .colophon-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .colophon-heading {
+        display: grid;
+        gap: 0.2rem;
+    }
+
+    .colophon-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 1rem;
+        font-weight: 650;
+        line-height: 1.3;
+    }
+
+    .colophon-desc {
+        margin: 0;
+        font-size: 0.83rem;
+        color: var(--text-muted);
+        line-height: 1.45;
+    }
+
+    .colophon-close {
+        flex-shrink: 0;
+        display: inline-grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        margin: -0.25rem -0.35rem 0 0;
+        padding: 0;
+        border: none;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+            background-color 0.14s ease,
+            color 0.14s ease;
+
+        &:hover {
+            background: var(--surface-mantle);
+            color: var(--text-primary);
+        }
+    }
+
+    .popover-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 0.96rem;
+        font-weight: 650;
+    }
+
+    .popover-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .rss-url {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.76rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .btn-xs {
+        padding: 0.3rem 0.65rem;
+        font-size: 0.76rem;
+        min-inline-size: 4.5rem;
+        flex-shrink: 0;
+    }
+
+    .popover-more {
+        font-size: 0.84rem;
+    }
+
+    .platform-checks {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        font-size: 0.85rem;
+
+        & li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.48rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+
+            &:last-child {
+                border-bottom: none;
+                padding-bottom: 0.15rem;
+            }
+        }
+
+        & code {
+            font-size: 0.88em;
+            padding: 0;
+            background: none;
+            border: none;
+            border-radius: 0;
+        }
+    }
+
+    .cap-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.38rem;
+        flex-shrink: 0;
+        font-family: var(--font-mono);
+        font-style: normal;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+
+        &::before {
+            content: '';
+            width: 0.4rem;
+            height: 0.4rem;
+            border-radius: 999px;
+            background: var(--surface-1);
+        }
+
+        &[data-supported='true'] {
+            color: var(--color-green);
+
+            &::before {
+                background: var(--color-green);
+            }
+        }
+    }
+
+    .colophon-build {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.35rem 0.75rem;
+        padding: 0.8rem 1.35rem;
+        background: var(--surface-mantle);
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.79rem;
+        color: var(--text-muted);
+    }
+
+    .build-commit {
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .site-footer {
+            border-top-color: var(--border-strong);
+        }
+
+        .ao-link,
+        .footer-link,
+        .build-commit {
+            text-decoration: underline;
+            text-underline-offset: 0.22em;
+        }
+
+        .colophon-close {
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .colophon-build {
+            border-top-color: var(--border-strong);
+        }
+    }
+
+    @media (forced-colors: active) {
+        .colophon-close {
+            border: 1px solid ButtonBorder;
+        }
+
+        .cap-status::before {
+            border: 3px solid CanvasText;
+        }
+
+        .cap-status[data-supported='true']::before {
+            border-color: Highlight;
+        }
+    }
+</style>

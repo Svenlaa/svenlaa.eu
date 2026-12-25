@@ -1,0 +1,876 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RollerText from '../components/RollerText.astro';
+import TealPlays from '../components/TealPlays.astro';
+import { SITE, SOCIALS } from '../data/site';
+import { fetchAtprotoProfile } from '../lib/atproto';
+import puzzleLogo from '../assets/puzzle-alarm/logo.png';
+import puzzleHome from '../assets/puzzle-alarm/home.png';
+import puzzleSuguru from '../assets/puzzle-alarm/suguru.png';
+
+const profile = await fetchAtprotoProfile();
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const recentPosts = allPosts.slice(0, SITE.home.recentPostsCount);
+
+const formatDate = (date: Date) =>
+    new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+
+const accentVarMap: Record<string, string> = {
+    blue: 'var(--color-blue)',
+    teal: 'var(--color-teal)',
+    green: 'var(--color-green)',
+    peach: 'var(--color-peach)',
+    mauve: 'var(--color-mauve)',
+    sapphire: 'var(--color-sapphire)',
+    red: 'var(--color-red)',
+    subtext: 'var(--text-secondary)',
+};
+
+const CONTRIB_SHADES = [
+    'light-dark(#4ea83a, #5da664)',
+    'light-dark(#40962e, #74bd79)',
+    'light-dark(#328123, #8dd18d)',
+    'light-dark(#256d1b, #a6e3a1)',
+] as const;
+
+const TANUKI_SHADES = [
+    'var(--color-yellow)',
+    'var(--color-peach)',
+    'light-dark(#dc3f24, #f5826c)',
+] as const;
+
+const getContribShade = (ch: string) =>
+    CONTRIB_SHADES[ch >= 'A' && ch <= 'Z' ? 3 : 'bdfhk'.includes(ch) ? 2 : ch === 't' ? 1 : 0];
+
+const getTanukiShade = (ch: string) =>
+    TANUKI_SHADES[ch >= 'A' && ch <= 'Z' ? 2 : 'bdfhklt'.includes(ch) ? 1 : 0];
+---
+
+<BaseLayout title={SITE.name} description={SITE.bio}>
+    <div class="shell home-stack">
+        <!-- Hero -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-identity">
+                {
+                    (profile.avatarThumbUrl ?? profile.avatarUrl) && (
+                        <a
+                            href={SITE.atproto.profileUrl}
+                            class="hero-avatar-link"
+                            title={`@${SITE.atproto.handle} on Bluesky`}
+                        >
+                            <img
+                                src={profile.avatarThumbUrl ?? profile.avatarUrl}
+                                alt={`@${SITE.atproto.handle} on Bluesky`}
+                                width="56"
+                                height="56"
+                                class="hero-avatar"
+                                fetchpriority="high"
+                            />
+                        </a>
+                    )
+                }
+                <h1 id="hero-title" class="hero-title">{SITE.author}</h1>
+            </div>
+            <p class="hero-lead">
+                Hello, I'm <RollerText options={[...SITE.roles]} suffix="." /> {SITE.bio} 🇳🇱
+            </p>
+            <TealPlays />
+        </section>
+
+        <!-- Recent Writing -->
+        <section class="home-section" aria-labelledby="writing-heading">
+            <div class="section-head">
+                <h2 id="writing-heading" class="section-title">Writing</h2>
+                <a href="/blog" class="section-link">All {allPosts.length} posts</a>
+            </div>
+
+            <ol class="post-feed">
+                {
+                    recentPosts.map((post) => (
+                        <li class="post-feed-item">
+                            <a href={`/blog/${post.id}`} class="post-feed-link">
+                                <span class="post-feed-title vt-inline" style={`view-transition-name: post-title-${post.id}`}>
+                                    {post.data.title}
+                                </span>
+                                <time class="post-feed-date" datetime={post.data.pubDate.toISOString()}>
+                                    {formatDate(post.data.pubDate)}
+                                </time>
+                            </a>
+                        </li>
+                    ))
+                }
+            </ol>
+        </section>
+
+        <!-- Android Apps: Puzzle Alarm -->
+        <section class="home-section app-feature" aria-labelledby="apps-heading">
+            <div class="app-feature-copy">
+                <a href="/apps/puzzle-alarm" class="app-feature-head">
+                    <Image
+                        src={puzzleLogo}
+                        alt=""
+                        widths={[80, 160]}
+                        sizes="40px"
+                        class="app-feature-icon"
+                        style="view-transition-name: vt-puzzle-alarm-icon"
+                    />
+                    <h2 id="apps-heading" class="section-title">
+                        <span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span>
+                    </h2>
+                </a>
+                <p class="app-feature-lead">
+                    An offline Android alarm clock with no ads. It only stops once you solve a <strong>Suguru</strong> or
+                    <strong>6×6 Mini Sudoku</strong>.
+                </p>
+                <a href="/apps/puzzle-alarm" class="inline-cta">More info</a>
+            </div>
+
+            <a href="/apps/puzzle-alarm" class="app-feature-screens" aria-label="View Puzzle Alarm screenshots">
+                <figure class="phone-frame phone-frame--left">
+                    <Image src={puzzleHome} alt="" widths={[200, 380]} sizes="(max-width: 640px) 44vw, 150px" loading="lazy" />
+                </figure>
+                <figure class="phone-frame phone-frame--right">
+                    <Image src={puzzleSuguru} alt="" widths={[200, 380]} sizes="(max-width: 640px) 44vw, 150px" loading="lazy" />
+                </figure>
+            </a>
+        </section>
+
+        <!-- Socials -->
+        <section class="home-section" aria-labelledby="socials-heading">
+            <div class="section-head">
+                <h2 id="socials-heading" class="section-title">
+                    <RollerText options={[...SITE.socialsHeadings]} />
+                </h2>
+            </div>
+
+            <ul class="social-list">
+                {
+                    SOCIALS.map((social) => {
+                        const isExternal = social.href.startsWith('http');
+                        return (
+                            <li>
+                                <a
+                                    href={social.href}
+                                    class="social-row"
+                                    data-egg={social.easterEgg}
+                                    style={`--social-accent: ${accentVarMap[social.accent] ?? 'var(--accent)'}`}
+                                    rel={social.rel}
+                                >
+                                    <span class="social-label">
+                                        {social.easterEgg === 'linkedin' ? (
+                                            <>
+                                                <span class="sr-only">{social.label}</span>
+                                                <span aria-hidden="true">Linked<span class="egg-in">In</span></span>
+                                            </>
+                                        ) : social.easterEgg === 'github' ? (
+                                            <>
+                                                <span class="sr-only">{social.label}</span>
+                                                <span aria-hidden="true">
+                                                    {[...social.label].map((ch) => (
+                                                        <span class="egg-char" style={`--char-color: ${getContribShade(ch)}`}>{ch}</span>
+                                                    ))}
+                                                </span>
+                                            </>
+                                        ) : social.easterEgg === 'gitlab' ? (
+                                            <>
+                                                <span class="sr-only">{social.label}</span>
+                                                <span aria-hidden="true">
+                                                    {[...social.label].map((ch) => (
+                                                        <span class="egg-char" style={`--char-color: ${getTanukiShade(ch)}`}>{ch}</span>
+                                                    ))}
+                                                </span>
+                                            </>
+                                        ) : social.easterEgg === 'teal' ? (
+                                            <>
+                                                {social.label}
+                                                <span class="egg-eq" aria-hidden="true">
+                                                    <span /><span /><span />
+                                                </span>
+                                            </>
+                                        ) : social.easterEgg === 'email' ? (
+                                            <>
+                                                {social.label}
+                                                <svg class="egg-env" viewBox="0 0 16 15" width="15" height="14" aria-hidden="true">
+                                                    <path class="egg-env-flap" d="M1 6 8 10.2 15 6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                                                    <g class="egg-env-paper">
+                                                        <rect x="3.4" y="6.5" width="9.2" height="6" rx="0.7" fill="var(--surface-base)" stroke="currentColor" stroke-width="1.1" />
+                                                        <line x1="5.5" y1="8.7" x2="10.5" y2="8.7" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+                                                    </g>
+                                                    <path d="M1 6 8 10.2 15 6 V12.8 A1.2 1.2 0 0 1 13.8 14 H2.2 A1.2 1.2 0 0 1 1 12.8 Z" fill="var(--surface-base)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                                                    <line class="egg-env-seam" x1="1" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                                                </svg>
+                                            </>
+                                        ) : social.easterEgg === 'rss' ? (
+                                            <>
+                                                <span class="sr-only">{social.label}</span>
+                                                <span aria-hidden="true">
+                                                    {[...social.label].map((ch, i) => (
+                                                        <span class="egg-rss" style={`--i: ${i}`}>{ch}</span>
+                                                    ))}
+                                                </span>
+                                            </>
+                                        ) : (
+                                            social.label
+                                        )}
+                                    </span>
+                                    <span class="social-handle">
+                                        {(social.easterEgg === 'bluesky' || social.easterEgg === 'teal') &&
+                                        social.handle.startsWith('@') ? (
+                                            <>
+                                                <span class="egg-at">@</span>{social.handle.slice(1)}
+                                            </>
+                                        ) : (
+                                            social.handle
+                                        )}
+                                    </span>
+                                    <span class="social-arrow" aria-hidden="true">
+                                        {social.easterEgg === 'signal' ? (
+                                            <span class="egg-signal-status">
+                                                <span class="egg-signal-arrow">↗</span>
+                                                <span class="egg-signal-checks">
+                                                    <span class="egg-check egg-check--1">✓</span><span class="egg-check egg-check--2">✓</span>
+                                                </span>
+                                            </span>
+                                        ) : (
+                                            isExternal ? '↗' : '→'
+                                        )}
+                                    </span>
+                                </a>
+                            </li>
+                        );
+                    })
+                }
+            </ul>
+        </section>
+    </div>
+</BaseLayout>
+
+<style>
+    .home-stack {
+        display: grid;
+        gap: clamp(2.5rem, 5vw, 3.5rem);
+    }
+
+    /* Hero */
+    .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    .hero-identity {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-width: 0;
+    }
+
+    .hero-avatar-link {
+        flex-shrink: 0;
+        border-radius: 999px;
+        line-height: 0;
+    }
+
+    .hero-avatar {
+        width: 3.35rem;
+        height: 3.35rem;
+        border-radius: 999px;
+        object-fit: cover;
+        border: 1.5px solid var(--border-strong);
+        transition: border-color 0.16s ease;
+    }
+
+    .hero-avatar-link:hover .hero-avatar {
+        border-color: var(--accent);
+    }
+
+    .hero-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.38rem, 5vw, 2.3rem);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        min-width: 0;
+    }
+
+    .hero-lead {
+        margin: 0;
+        font-size: clamp(0.98rem, 0.94rem + 0.3vw, 1.06rem);
+        line-height: 1.7;
+        color: var(--text-secondary);
+        max-inline-size: 46rem;
+    }
+
+    @media (width < 480px) {
+        .hero {
+            gap: 1rem;
+        }
+
+        .hero-identity {
+            gap: 0.7rem;
+        }
+
+        .hero-avatar {
+            width: 2.75rem;
+            height: 2.75rem;
+        }
+    }
+
+    /* Sections */
+    .home-section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    /* Writing list */
+    .post-feed {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+    }
+
+    .post-feed-item {
+        border-bottom: 1px solid var(--border-subtle);
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    .post-feed-link {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.2rem 1.25rem;
+        padding-block: 0.72rem;
+        text-decoration: none;
+        color: inherit;
+        transition: color 0.14s ease;
+
+        &:hover .post-feed-title {
+            color: var(--accent);
+        }
+    }
+
+    @media (width < 520px) {
+        .post-feed-link {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.18rem;
+        }
+    }
+
+    .post-feed-title {
+        font-family: var(--font-heading);
+        font-size: 0.98rem;
+        font-weight: 560;
+        line-height: 1.35;
+        letter-spacing: -0.015em;
+        transition: color 0.14s ease;
+    }
+
+    .post-feed-date {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+    }
+
+    /* Puzzle Alarm subtle feature */
+    .app-feature {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 1.75rem;
+        align-items: center;
+        padding-block: 1.75rem;
+        border-block: 1px solid var(--border-subtle);
+    }
+
+    @media (width < 640px) {
+        .app-feature {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.35rem;
+        }
+
+        .app-feature-screens {
+            max-inline-size: 21rem;
+        }
+    }
+
+    .app-feature-copy {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .app-feature-head {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        justify-self: start;
+        color: inherit;
+        text-decoration: none;
+
+        &:hover .section-title {
+            color: var(--accent);
+        }
+    }
+
+    .app-feature-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 22.5%;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .app-feature-lead {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.96rem;
+        line-height: 1.65;
+
+        & strong {
+            color: var(--text-primary);
+            font-weight: 560;
+        }
+    }
+
+    .inline-cta {
+        justify-self: start;
+        font-size: 0.88rem;
+    }
+
+    .app-feature-screens {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.6rem 0.75rem;
+        text-decoration: none;
+        min-width: 0;
+    }
+
+    .phone-frame {
+        margin: 0;
+        width: 54%;
+        border-radius: 1.15rem;
+        overflow: hidden;
+        border: 2px solid var(--border-strong);
+        background: var(--surface-crust);
+        box-shadow: var(--shadow-md);
+        transition: border-color 0.16s ease;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition:
+                border-color 0.16s ease,
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        & img {
+            width: 100%;
+            display: block;
+        }
+    }
+
+    .phone-frame--left {
+        position: relative;
+        z-index: 1;
+        transform: translateX(0.5rem) rotate(-3.5deg);
+    }
+
+    .phone-frame--right {
+        position: relative;
+        z-index: 2;
+        transform: translateX(-0.5rem) translateY(0.25rem) rotate(3.5deg);
+    }
+
+    .app-feature-screens:hover .phone-frame {
+        border-color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .app-feature-screens:hover .phone-frame--left {
+            transform: translateX(0.15rem) rotate(-5deg);
+        }
+
+        .app-feature-screens:hover .phone-frame--right {
+            transform: translateX(-0.15rem) translateY(0.05rem) rotate(5deg);
+        }
+    }
+
+    @media (width < 640px) {
+        .app-feature-screens {
+            justify-content: center;
+            margin-inline: auto;
+            max-inline-size: 18rem;
+            width: 100%;
+        }
+    }
+
+    /* Minimal Socials */
+    .social-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+        gap: 0.2rem 2rem;
+    }
+
+    .social-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        padding-block: 0.52rem;
+        border-bottom: 1px solid var(--border-subtle);
+        text-decoration: none;
+        color: inherit;
+
+        &:hover .social-label,
+        &:hover .social-arrow {
+            color: var(--social-accent);
+        }
+
+        &:hover .egg-char {
+            color: var(--char-color);
+        }
+
+        &:hover .egg-in {
+            margin-inline-start: 0.14em;
+            padding-inline: 0.22em;
+            background: var(--color-blue);
+            color: var(--surface-base);
+        }
+
+        &:hover .egg-eq,
+        &:hover .egg-env {
+            opacity: 1;
+        }
+
+        &:hover .egg-at {
+            color: var(--social-accent);
+        }
+
+        &[data-egg='signal']:hover .social-arrow {
+            color: var(--text-muted);
+        }
+
+        &[data-egg='signal']:hover .egg-signal-arrow {
+            opacity: 0;
+        }
+
+        &[data-egg='signal']:hover .egg-check {
+            opacity: 1;
+        }
+
+        &[data-egg='signal']:hover .egg-signal-checks {
+            color: var(--color-blue);
+        }
+
+        &[data-egg='rss']:hover .social-label {
+            color: inherit;
+        }
+
+        &[data-egg='rss']:hover .egg-rss {
+            background: var(--color-peach);
+            color: light-dark(#ffffff, var(--mocha-base));
+        }
+
+        &[data-egg='rss']:hover .egg-rss:first-child {
+            padding-inline-start: 0.12em;
+            margin-inline-start: -0.12em;
+        }
+
+        &[data-egg='rss']:hover .egg-rss:last-child {
+            padding-inline-end: 0.12em;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            &:hover .egg-env-flap {
+                transform: scaleY(-0.95);
+            }
+
+            &:hover .egg-env-seam {
+                opacity: 0;
+            }
+
+            &:hover .egg-env-paper {
+                transform: translateY(-3.4px);
+                opacity: 1;
+            }
+
+            &:hover .egg-eq span {
+                animation: egg-eq 0.62s ease-in-out infinite alternate;
+            }
+
+            &:hover .egg-eq span:nth-child(1) {
+                animation-delay: -0.14s;
+            }
+
+            &:hover .egg-eq span:nth-child(2) {
+                animation-delay: -0.55s;
+            }
+
+            &:hover .egg-eq span:nth-child(3) {
+                animation-delay: -0.97s;
+            }
+
+            &[data-egg='signal']:hover .egg-signal-arrow {
+                transform: translate(5px, -5px);
+            }
+
+            &[data-egg='signal']:hover .egg-check--1 {
+                transform: scale(1);
+                transition-delay: 0.16s;
+            }
+
+            &[data-egg='signal']:hover .egg-check--2 {
+                transform: scale(1);
+                transition-delay: 0.42s;
+            }
+
+            &[data-egg='signal']:hover .egg-signal-checks {
+                transition-delay: 0.42s;
+            }
+
+            &[data-egg='rss']:hover .egg-rss {
+                transition-delay: calc(var(--i) * 75ms);
+            }
+        }
+    }
+
+    @keyframes egg-eq {
+        from {
+            transform: scaleY(var(--eq-min, 0.26));
+        }
+        to {
+            transform: scaleY(var(--eq-max, 1));
+        }
+    }
+
+    .egg-signal-status {
+        display: inline-grid;
+        place-items: center;
+    }
+
+    .egg-signal-arrow,
+    .egg-signal-checks {
+        grid-area: 1 / 1;
+    }
+
+    .egg-signal-arrow {
+        transition: opacity 0.18s ease;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition:
+                transform 0.24s ease,
+                opacity 0.2s ease;
+        }
+    }
+
+    .egg-signal-checks {
+        display: inline-flex;
+        letter-spacing: -0.24em;
+        padding-inline-end: 0.24em;
+        font-size: 0.92em;
+        transition: color 0.18s ease;
+    }
+
+    .egg-check {
+        display: inline-block;
+        opacity: 0;
+        transition: opacity 0.16s ease;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transform: scale(0.6);
+            transition:
+                opacity 0.16s ease,
+                transform 0.2s ease;
+        }
+    }
+
+    .egg-char {
+        transition: color 0.14s ease;
+    }
+
+    .egg-rss {
+        display: inline-block;
+        line-height: 1.15;
+        padding-bottom: 0.05em;
+        transition:
+            color 0.14s ease,
+            background-color 0.14s ease;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition:
+                color 0.14s ease,
+                background-color 0.14s ease,
+                padding-inline 0.14s ease,
+                margin-inline 0.14s ease;
+        }
+
+        &:first-child {
+            border-radius: 3px 0 0 3px;
+        }
+
+        &:last-child {
+            border-radius: 0 3px 3px 0;
+        }
+    }
+
+    .egg-eq {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 1.5px;
+        height: 0.72em;
+        margin-inline-start: 0.4em;
+        opacity: 0;
+        transition: opacity 0.16s ease;
+
+        span {
+            width: 2px;
+            height: 100%;
+            border-radius: 1px;
+            background: currentColor;
+            transform-origin: bottom;
+
+            &:nth-child(1) {
+                --eq-min: 0.26;
+                --eq-max: 0.94;
+                transform: scaleY(0.45);
+            }
+
+            &:nth-child(2) {
+                --eq-min: 0.3;
+                --eq-max: 1;
+                transform: scaleY(1);
+            }
+
+            &:nth-child(3) {
+                --eq-min: 0.24;
+                --eq-max: 0.86;
+                transform: scaleY(0.68);
+            }
+        }
+    }
+
+    .egg-at {
+        transition: color 0.14s ease;
+    }
+
+    .egg-env {
+        display: inline-block;
+        margin-inline-start: 0.42em;
+        vertical-align: -0.1em;
+        overflow: visible;
+        opacity: 0;
+        transition: opacity 0.14s ease;
+    }
+
+    .egg-env-seam {
+        opacity: 0;
+
+        @media (prefers-reduced-motion: no-preference) {
+            opacity: 1;
+            transition: opacity 0.14s ease 0.08s;
+        }
+    }
+
+    .egg-env-flap {
+        transform-box: fill-box;
+        transform-origin: center top;
+        transform: scaleY(-0.95);
+
+        @media (prefers-reduced-motion: no-preference) {
+            transform: none;
+            transition: transform 0.24s ease 0.06s;
+        }
+    }
+
+    .egg-env-paper {
+        transform: translateY(-3.4px);
+        opacity: 1;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transform: none;
+            opacity: 0;
+            transition:
+                transform 0.28s ease 0.16s,
+                opacity 0.14s ease 0.14s;
+        }
+    }
+
+    .egg-in {
+        display: inline-block;
+        line-height: 1.2;
+        border-radius: 3px;
+        transition:
+            color 0.14s ease,
+            background-color 0.14s ease;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition:
+                color 0.14s ease,
+                background-color 0.14s ease,
+                margin-inline-start 0.14s ease,
+                padding-inline 0.14s ease;
+        }
+    }
+
+    .social-label {
+        font-weight: 540;
+        font-size: 0.94rem;
+        flex-shrink: 0;
+        transition: color 0.14s ease;
+    }
+
+    .social-handle {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-inline-start: auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .social-arrow {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        transition: color 0.14s ease;
+    }
+
+    @media (prefers-contrast: more) {
+        .hero-avatar {
+            border-width: 2px;
+        }
+
+        .app-feature {
+            border-block-color: var(--border-strong);
+        }
+
+        .social-row:hover .egg-char {
+            color: var(--social-accent);
+        }
+
+        .social-row[data-egg='signal']:hover .social-arrow {
+            color: var(--text-primary);
+        }
+    }
+
+    @media (forced-colors: active) {
+        .social-row:hover .egg-in,
+        .social-row[data-egg='rss']:hover .egg-rss {
+            background: Highlight;
+            color: HighlightText;
+        }
+    }
+</style>

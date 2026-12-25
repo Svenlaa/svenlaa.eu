@@ -1,0 +1,839 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE } from '../../../data/site';
+import puzzleLogo from '../../../assets/puzzle-alarm/logo.png';
+import imgHome from '../../../assets/puzzle-alarm/home.png';
+import imgSuguru from '../../../assets/puzzle-alarm/suguru.png';
+import imgSudoku from '../../../assets/puzzle-alarm/mini-sudoku.png';
+import imgEditor from '../../../assets/puzzle-alarm/editor.png';
+
+const EARLY_ACCESS_URL = 'https://api.svenlaa.com/puzzle-alarm/early-access';
+
+const screenshots = [
+    {
+        src: imgHome,
+        title: 'Home & Clock',
+        caption: 'Your alarms and practice mode, styled with Material You.',
+    },
+    {
+        src: imgSuguru,
+        title: 'Suguru Alarm',
+        caption: 'Fill each region from 1 to N without the same number touching, even diagonally.',
+    },
+    {
+        src: imgSudoku,
+        title: 'Mini Sudoku (6×6)',
+        caption: 'A 6×6 Sudoku board with region highlighting and conflict checks.',
+    },
+    {
+        src: imgEditor,
+        title: 'Alarm Editor',
+        caption: 'Pick Suguru, Mini Sudoku, or Random, and set the difficulty per alarm.',
+    },
+];
+---
+
+<BaseLayout
+    title="Puzzle Alarm"
+    description="An offline Android alarm clock with no ads. Solve a Suguru or 6×6 Mini Sudoku to turn it off."
+    ogImage={`${SITE.url}/apps/puzzle-alarm/feature.png`}
+>
+    <div class="shell pa-page">
+        <header class="pa-hero">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="/apps" class="back-link">
+                    <span aria-hidden="true">←</span> <span class="vt-inline" style="view-transition-name: vt-apps">Apps</span>
+                </a>
+            </nav>
+            <div class="pa-identity">
+                <Image
+                    src={puzzleLogo}
+                    alt=""
+                    widths={[112, 224]}
+                    sizes="56px"
+                    class="pa-icon"
+                    style="view-transition-name: vt-puzzle-alarm-icon"
+                />
+                <h1 class="pa-title"><span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span></h1>
+            </div>
+            <p class="pa-lead">
+                An offline Android alarm clock with no ads. Instead of hitting snooze and falling back asleep, you solve
+                a <strong>Suguru</strong> or <strong>6×6 Mini Sudoku</strong> to turn it off.
+            </p>
+        </header>
+
+        <section class="pa-shelf" aria-roledescription="carousel" aria-label="App screenshots">
+            <div class="shelf-controls js-only">
+                <button
+                    type="button"
+                    class="shelf-nav shelf-nav--prev"
+                    id="shelf-prev"
+                    aria-label="Previous screenshot"
+                    disabled
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    class="shelf-nav shelf-nav--next"
+                    id="shelf-next"
+                    aria-label="Next screenshot"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="pa-gallery" id="pa-gallery" tabindex="0" role="group" aria-label="Screenshots">
+                {
+                    screenshots.map((shot, i) => (
+                        <figure
+                            class="pa-slide shot-frame"
+                            role="group"
+                            aria-roledescription="slide"
+                            aria-label={`${i + 1} of ${screenshots.length}: ${shot.title}`}
+                        >
+                            <Image
+                                src={shot.src}
+                                alt={`${shot.title} - ${shot.caption}`}
+                                widths={[240, 480]}
+                                sizes="(max-width: 640px) 52vw, 220px"
+                            />
+                        </figure>
+                    ))
+                }
+            </div>
+
+            <p class="sr-only" role="status" aria-live="polite" id="pa-shelf-status"></p>
+        </section>
+
+        <section class="signup-surface" id="early-access" aria-labelledby="signup-heading">
+            <h2 id="signup-heading" class="signup-title">Early access</h2>
+            <p class="signup-copy">
+                Want to try Puzzle Alarm early? Google Play needs a few testers before launch. Leave your email and I'll
+                send you an invite.
+            </p>
+
+            <form
+                class="signup-form"
+                id="pa-signup-form"
+                action={EARLY_ACCESS_URL}
+                method="POST"
+                aria-labelledby="signup-heading"
+            >
+                <div class="hp-field" aria-hidden="true">
+                    <label for="tester-website">Website</label>
+                    <input type="text" id="tester-website" name="website" tabindex="-1" autocomplete="off" />
+                </div>
+                <div class="field">
+                    <label for="tester-email" class="field-label">Google Play account email</label>
+                    <div class="field-row">
+                        <input
+                            type="email"
+                            id="tester-email"
+                            name="email"
+                            required
+                            maxlength="254"
+                            autocomplete="email"
+                            inputmode="email"
+                            autocorrect="off"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            enterkeyhint="send"
+                            placeholder="you@example.com"
+                            aria-invalid="false"
+                            data-error="tester-email-error"
+                            class="field-input"
+                        />
+                        <button type="submit" class="btn btn--primary" id="pa-signup-submit">Join test</button>
+                    </div>
+                    <p id="tester-email-error" class="field-error">
+                        Please enter a valid email address in the format you@example.com.
+                    </p>
+                </div>
+                <p id="signup-status" class="signup-status" role="status" aria-live="polite" hidden></p>
+            </form>
+        </section>
+
+        <section class="pa-highlights" aria-labelledby="how-it-works-heading">
+            <h2 id="how-it-works-heading" class="section-title">How it works</h2>
+            <ul class="highlight-list">
+                <li>When your alarm goes off, a new puzzle opens right over the lock screen.</li>
+                <li>There's no snooze button, and the back button is locked while it's ringing.</li>
+                <li>Every time you tap the board, the sound and vibration pause for 15 seconds so you can think. Stop tapping and it starts ringing again.</li>
+                <li>Once you solve the puzzle, the alarm stops.</li>
+            </ul>
+        </section>
+
+        <section class="pa-highlights" aria-labelledby="details-heading">
+            <h2 id="details-heading" class="section-title">Details</h2>
+            <ul class="highlight-list">
+                <li>
+                    Pick Suguru, 6×6 Mini Sudoku, or Random for each alarm. Puzzles are generated on the spot and
+                    always have one solution.
+                </li>
+                <li>
+                    Three difficulty levels (or Random): Easy (~15–30s), Medium (~30–60s), and Hard (~60–90s). Suguru
+                    goes from 4×4 up to 5×6; Mini Sudoku is always 6×6.
+                </li>
+                <li>
+                    Includes region highlighting, conflict checks, Undo, Reset, and a Practice mode so you can try
+                    puzzles while you're actually awake.
+                </li>
+                <li>
+                    Survives phone reboots and uses Material You colors, light and dark themes, and a monochrome
+                    launcher icon.
+                </li>
+                <li>
+                    Available in 9 languages: English, Dutch, German, French, Spanish, Italian, Portuguese, Japanese,
+                    and Indonesian. Works with Android's per-app language setting.
+                </li>
+                <li>
+                    Completely offline. Everything stays in a local SQLite database, with no internet permission, no
+                    tracking, and no Google Play Services. Works on stock Android, GrapheneOS, and LineageOS.
+                </li>
+            </ul>
+        </section>
+
+        <p class="pa-meta">
+            <a href="/apps/puzzle-alarm/privacy">Privacy Policy</a>
+        </p>
+    </div>
+</BaseLayout>
+
+<script>
+    // 1. Screenshot shelf (scroll-snap controls and settled announcements)
+    const shelfTrack = document.getElementById('pa-gallery');
+    const shelfPrev = document.getElementById('shelf-prev') as HTMLButtonElement | null;
+    const shelfNext = document.getElementById('shelf-next') as HTMLButtonElement | null;
+    const shelfStatus = document.getElementById('pa-shelf-status');
+    const shelfSlides = shelfTrack ? Array.from(shelfTrack.querySelectorAll<HTMLElement>('.pa-slide')) : [];
+
+    if (shelfTrack && shelfSlides.length > 0) {
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const supportsScrollEnd = 'onscrollend' in window;
+        let settledIdx = 0;
+        let hasInteracted = false;
+        let scrollRaf = 0;
+        let settleTimer = 0;
+
+        const getScrollPaddingStart = () => {
+            const val = parseFloat(getComputedStyle(shelfTrack).scrollPaddingInlineStart);
+            return Number.isFinite(val) ? val : 0;
+        };
+
+        const getNearestIndex = () => {
+            const maxScroll = Math.max(0, shelfTrack.scrollWidth - shelfTrack.clientWidth);
+            if (maxScroll > 0 && shelfTrack.scrollLeft >= maxScroll - 2) {
+                return shelfSlides.length - 1;
+            }
+            const pad = getScrollPaddingStart();
+            let nearest = 0;
+            let bestDist = Infinity;
+            shelfSlides.forEach((slide, i) => {
+                const dist = Math.abs(slide.offsetLeft - pad - shelfTrack.scrollLeft);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    nearest = i;
+                }
+            });
+            return nearest;
+        };
+
+        const syncButtons = () => {
+            const maxScroll = Math.max(0, shelfTrack.scrollWidth - shelfTrack.clientWidth);
+            const atStart = shelfTrack.scrollLeft <= 2;
+            const atEnd = maxScroll <= 2 || shelfTrack.scrollLeft >= maxScroll - 2;
+
+            if (shelfPrev) {
+                const wasFocused = document.activeElement === shelfPrev;
+                shelfPrev.disabled = atStart;
+                if (atStart && wasFocused && shelfNext && !atEnd) shelfNext.focus();
+            }
+            if (shelfNext) {
+                const wasFocused = document.activeElement === shelfNext;
+                shelfNext.disabled = atEnd;
+                if (atEnd && wasFocused && shelfPrev && !atStart) shelfPrev.focus();
+            }
+        };
+
+        const handleSettle = () => {
+            const idx = getNearestIndex();
+            syncButtons();
+            if (hasInteracted && idx !== settledIdx && shelfStatus) {
+                const label = shelfSlides[idx]?.getAttribute('aria-label') || `${idx + 1} of ${shelfSlides.length}`;
+                shelfStatus.textContent = `Screenshot ${label}`;
+            }
+            settledIdx = idx;
+        };
+
+        const stepBy = (dir: -1 | 1) => {
+            hasInteracted = true;
+            const gap = parseFloat(getComputedStyle(shelfTrack).columnGap) || 12;
+            const step = (shelfSlides[0]?.getBoundingClientRect().width || 220) + gap;
+            shelfTrack.scrollBy({
+                left: dir * step,
+                behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+            });
+            if (reducedMotionQuery.matches) handleSettle();
+        };
+
+        shelfPrev?.addEventListener('click', () => stepBy(-1));
+        shelfNext?.addEventListener('click', () => stepBy(1));
+
+        shelfTrack.addEventListener(
+            'scroll',
+            () => {
+                hasInteracted = true;
+                if (!scrollRaf) {
+                    scrollRaf = requestAnimationFrame(() => {
+                        scrollRaf = 0;
+                        syncButtons();
+                    });
+                }
+                if (!supportsScrollEnd) {
+                    window.clearTimeout(settleTimer);
+                    settleTimer = window.setTimeout(handleSettle, 120);
+                }
+            },
+            { passive: true }
+        );
+
+        if (supportsScrollEnd) {
+            shelfTrack.addEventListener('scrollend', handleSettle);
+        }
+
+        window.addEventListener('resize', syncButtons, { passive: true });
+        syncButtons();
+    }
+
+    // 2. Progressively enhanced email signup form with :user-invalid + ARIA sync
+    const form = document.getElementById('pa-signup-form') as HTMLFormElement | null;
+    const emailInput = document.getElementById('tester-email') as HTMLInputElement | null;
+    const honeypotInput = document.getElementById('tester-website') as HTMLInputElement | null;
+    const submitBtn = document.getElementById('pa-signup-submit') as HTMLButtonElement | null;
+    const statusEl = document.getElementById('signup-status');
+
+    if (form && emailInput && statusEl) {
+        // Defer to custom validation only when JS is active; no-JS falls back to native validation + POST
+        form.noValidate = true;
+
+        const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+        let hasInteracted = false;
+        let hasBlurred = false;
+        let errorAnnounced = false;
+        let announceTimer = 0;
+
+        const errorAnnouncer = document.createElement('div');
+        errorAnnouncer.setAttribute('aria-live', 'polite');
+        errorAnnouncer.className = 'sr-only';
+        document.body.append(errorAnnouncer);
+
+        const linkError = (shown: boolean) => {
+            const errorId = emailInput.dataset.error;
+            if (!errorId) return;
+            const ids = (emailInput.getAttribute('aria-describedby') || '')
+                .split(/\s+/)
+                .filter((id) => id && id !== errorId);
+            if (shown) ids.push(errorId);
+            if (ids.length) emailInput.setAttribute('aria-describedby', ids.join(' '));
+            else emailInput.removeAttribute('aria-describedby');
+        };
+
+        const announceFieldError = () => {
+            const errorEl = emailInput.dataset.error ? document.getElementById(emailInput.dataset.error) : null;
+            if (!errorEl) return;
+            const label = emailInput.labels?.[0]?.textContent?.trim();
+            window.clearTimeout(announceTimer);
+            errorAnnouncer.textContent = '';
+            announceTimer = window.setTimeout(() => {
+                errorAnnouncer.textContent = label ? `${label}: ${errorEl.textContent?.trim()}` : errorEl.textContent?.trim() || '';
+            }, 500);
+        };
+
+        const syncState = (options: { forceCheck?: boolean; announce?: boolean } = {}) => {
+            const { forceCheck = false, announce = false } = options;
+            const invalid = supportsUserInvalid
+                ? emailInput.matches(':user-invalid') || (forceCheck && !emailInput.validity.valid)
+                : (hasInteracted && hasBlurred && !emailInput.validity.valid) || (forceCheck && !emailInput.validity.valid);
+
+            emailInput.classList.toggle('is-invalid-fallback', invalid);
+            emailInput.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+            linkError(invalid);
+
+            if (invalid) {
+                if (announce && !errorAnnounced) {
+                    announceFieldError();
+                    errorAnnounced = true;
+                }
+            } else {
+                errorAnnounced = false;
+                window.clearTimeout(announceTimer);
+                errorAnnouncer.textContent = '';
+            }
+        };
+
+        emailInput.addEventListener('blur', () => {
+            hasBlurred = true;
+            if (hasInteracted) syncState({ announce: true });
+        });
+
+        emailInput.addEventListener('input', () => {
+            hasInteracted = true;
+            if (hasBlurred || emailInput.getAttribute('aria-invalid') === 'true') {
+                syncState();
+            }
+            statusEl.hidden = true;
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hasInteracted = true;
+            hasBlurred = true;
+
+            if (!emailInput.checkValidity()) {
+                errorAnnounced = true;
+                syncState({ forceCheck: true });
+                emailInput.focus();
+                return;
+            }
+
+            const email = emailInput.value.trim();
+            const website = honeypotInput?.value ?? '';
+            syncState();
+
+            const defaultLabel = submitBtn?.textContent || 'Join test';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Joining…';
+            }
+            form.setAttribute('aria-busy', 'true');
+            statusEl.hidden = true;
+
+            try {
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                    },
+                    body: JSON.stringify({ email, website }),
+                });
+
+                const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+                if (!res.ok) {
+                    throw new Error(data?.error || 'Could not save your email. Please try again.');
+                }
+
+                statusEl.dataset.state = 'success';
+                statusEl.textContent = `Thanks! ${email} is on the early access list.`;
+                statusEl.hidden = false;
+                form.reset();
+                hasInteracted = false;
+                hasBlurred = false;
+                errorAnnounced = false;
+                emailInput.classList.remove('is-invalid-fallback');
+                emailInput.setAttribute('aria-invalid', 'false');
+                linkError(false);
+            } catch (err) {
+                statusEl.dataset.state = 'error';
+                statusEl.textContent =
+                    err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+                statusEl.hidden = false;
+            } finally {
+                form.removeAttribute('aria-busy');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = defaultLabel;
+                }
+            }
+        });
+    }
+</script>
+
+<style>
+    .pa-page {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.25rem;
+    }
+
+    @media (width < 640px) {
+        .pa-page {
+            gap: 1.5rem;
+        }
+    }
+
+    .pa-hero {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .back-link {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        justify-self: start;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+
+    .pa-identity {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+    }
+
+    .pa-icon {
+        width: 3.35rem;
+        height: 3.35rem;
+        border-radius: 22.5%;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+    }
+
+    @media (width < 480px) {
+        .pa-identity {
+            gap: 0.7rem;
+        }
+
+        .pa-icon {
+            width: 2.75rem;
+            height: 2.75rem;
+        }
+    }
+
+    .pa-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.75rem, 3.8vw, 2.35rem);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+    }
+
+    .pa-lead {
+        margin: 0;
+        font-size: 1.04rem;
+        line-height: 1.68;
+        color: var(--text-secondary);
+
+        & strong {
+            color: var(--text-primary);
+            font-weight: 560;
+        }
+    }
+
+    .pa-meta {
+        margin: 0;
+        font-size: 0.86rem;
+        color: var(--text-muted);
+    }
+
+    /* Swipeable screenshot shelf */
+    .pa-shelf {
+        position: relative;
+        min-width: 0;
+    }
+
+    .pa-gallery {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        touch-action: manipulation;
+        padding-block: 0.25rem;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .pa-gallery {
+            scroll-behavior: smooth;
+        }
+    }
+
+    @media (width < 782px) {
+        .pa-gallery {
+            margin-inline: -1rem;
+            padding-inline: 1rem;
+            scroll-padding-inline: 1rem;
+        }
+    }
+
+    @media (width < 480px) {
+        .pa-gallery {
+            margin-inline: -0.75rem;
+            padding-inline: 0.75rem;
+            scroll-padding-inline: 0.75rem;
+        }
+    }
+
+    .pa-slide {
+        flex: 0 0 13.25rem;
+        scroll-snap-align: start;
+    }
+
+    @media (width < 782px) {
+        .pa-slide {
+            flex-basis: clamp(12.25rem, 34vw, 13.75rem);
+        }
+    }
+
+    @media (width < 640px) {
+        .pa-slide {
+            flex-basis: min(52vw, 12.5rem);
+        }
+    }
+
+    .shot-frame {
+        margin: 0;
+        border: 2px solid var(--border-strong);
+        border-radius: 1rem;
+        overflow: hidden;
+        background: var(--surface-crust);
+
+        & img {
+            width: 100%;
+            display: block;
+        }
+    }
+
+    .shelf-controls {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 0.45rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .shelf-nav {
+        pointer-events: auto;
+        display: grid;
+        place-items: center;
+        inline-size: 2.25rem;
+        block-size: 2.25rem;
+        padding: 0;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: color-mix(in oklch, var(--surface-paper) 90%, transparent);
+        backdrop-filter: blur(8px);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-md);
+        cursor: pointer;
+        touch-action: manipulation;
+        transition:
+            opacity 0.16s ease,
+            border-color 0.16s ease,
+            color 0.16s ease,
+            background-color 0.16s ease;
+
+        &:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--surface-paper);
+        }
+
+        &:disabled {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .shelf-controls {
+            display: none;
+        }
+    }
+
+    @media (scripting: none) {
+        .pa-gallery {
+            scrollbar-width: thin;
+        }
+    }
+
+    .pa-highlights {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    /* Plain highlight bullets */
+    .highlight-list {
+        margin: 0;
+        padding-inline-start: 1.2rem;
+        display: grid;
+        gap: 0.55rem;
+        color: var(--text-secondary);
+        font-size: 0.96rem;
+        line-height: 1.6;
+
+        & strong {
+            color: var(--text-primary);
+            font-weight: 560;
+        }
+    }
+
+    .signup-surface {
+        padding: 1.15rem 1.25rem;
+        border-radius: var(--radius-md);
+        background: var(--surface-paper);
+        border: 1px solid var(--border-subtle);
+        display: grid;
+        gap: 0.65rem;
+    }
+
+    .hp-field {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .signup-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 1.05rem;
+        font-weight: 650;
+    }
+
+    .signup-copy {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--text-secondary);
+    }
+
+    .signup-form {
+        display: grid;
+        gap: 0.55rem;
+    }
+
+    .field {
+        display: grid;
+        gap: 0.25rem;
+    }
+
+    .field-label {
+        font-size: 0.85rem;
+        font-weight: 560;
+        color: var(--text-primary);
+    }
+
+    .field-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.15rem;
+
+        & .btn {
+            min-block-size: 48px;
+        }
+
+        & .btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+    }
+
+    @media (width < 460px) {
+        .field-row .btn {
+            width: 100%;
+        }
+    }
+
+    .field-input {
+        flex: 1 1 14rem;
+        min-width: 0;
+        min-block-size: 48px;
+        padding: 0.55rem 0.75rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface-base);
+        font-size: max(1rem, 1em);
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+
+        &:is(:user-invalid, .is-invalid-fallback) {
+            border-color: var(--color-red);
+            background: color-mix(in oklab, var(--color-red) 7%, var(--surface-base));
+        }
+
+        &:user-valid {
+            border-color: var(--color-green);
+        }
+    }
+
+    .field-error {
+        display: none;
+        margin: 0.2rem 0 0;
+        font-size: 0.82rem;
+        color: var(--color-red);
+    }
+
+    .field:has(.field-input:is(:user-invalid, .is-invalid-fallback)) .field-error {
+        display: block;
+    }
+
+    .signup-status {
+        margin: 0.25rem 0 0;
+        font-size: 0.84rem;
+        color: var(--color-green);
+
+        &[data-state='error'] {
+            color: var(--color-red);
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .shelf-nav {
+            background: var(--surface-paper);
+            backdrop-filter: none;
+            border-width: 2px;
+        }
+
+        .signup-surface {
+            border: 1.5px solid var(--border-strong);
+        }
+
+        .field-row .btn:disabled {
+            opacity: 0.8;
+        }
+
+        .field-input {
+            border-width: 1.5px;
+
+            &:is(:user-invalid, .is-invalid-fallback),
+            &:user-valid {
+                border-width: 2px;
+            }
+        }
+    }
+
+    @media (forced-colors: active) {
+        .shelf-nav {
+            background: ButtonFace;
+            backdrop-filter: none;
+            border: 1px solid ButtonBorder;
+        }
+
+        .signup-surface {
+            border: 1px solid CanvasText;
+        }
+    }
+</style>

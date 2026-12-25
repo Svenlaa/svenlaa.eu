@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE } from '../../../data/site';
+---
+
+<BaseLayout
+    title="Puzzle Alarm Privacy Policy"
+    description="Privacy policy for Puzzle Alarm: 100% offline, zero personal data collected, transmitted, or shared."
+    canonical={`${SITE.url}/apps/puzzle-alarm/privacy`}
+>
+    <article class="shell--narrow privacy-article">
+        <header class="privacy-header">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="/apps" class="back-link"><span class="vt-inline" style="view-transition-name: vt-apps">Apps</span></a>
+                <span class="crumb-sep" aria-hidden="true">/</span>
+                <a href="/apps/puzzle-alarm" class="back-link"><span class="vt-inline" style="view-transition-name: vt-puzzle-alarm">Puzzle Alarm</span></a>
+            </nav>
+            <h1 class="privacy-title">Privacy Policy</h1>
+            <p class="privacy-date"><strong>Effective date:</strong> December 10, 2026</p>
+        </header>
+
+        <div class="prose">
+            <p>Puzzle Alarm does not collect, transmit, or share any personal data.</p>
+
+            <p>
+                Your alarms, schedules, and settings are stored only on your device and are deleted if you clear the
+                app's data or uninstall the app.
+            </p>
+
+            <h2>Contact</h2>
+            <p>
+                For questions about this policy, contact Svenlaa at
+                <a href="mailto:hello@svenlaa.com">hello@svenlaa.com</a>.
+            </p>
+        </div>
+    </article>
+</BaseLayout>
+
+<style>
+    .privacy-article {
+        display: grid;
+        gap: 1.75rem;
+    }
+
+    .privacy-header {
+        display: grid;
+        gap: 0.65rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .breadcrumb {
+        display: flex;
+        align-items: baseline;
+        gap: 0.45rem;
+        font-size: 0.86rem;
+        color: var(--text-muted);
+    }
+
+    .crumb-sep {
+        opacity: 0.55;
+    }
+
+    .back-link {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+
+    .privacy-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.55rem, 3.5vw, 2rem);
+        font-weight: 680;
+        line-height: 1.2;
+    }
+
+    .privacy-date {
+        margin: 0;
+        font-size: 0.86rem;
+        color: var(--text-muted);
+    }
+
+    @media (prefers-contrast: more) {
+        .privacy-header {
+            border-bottom-color: var(--border-strong);
+        }
+
+        .crumb-sep {
+            opacity: 1;
+        }
+    }
+</style>

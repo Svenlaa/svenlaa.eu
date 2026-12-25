@@ -1,0 +1,246 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlueskyComments from '../../components/BlueskyComments.astro';
+import { SITE } from '../../data/site';
+import { getPostExcerpt } from '../../lib/excerpt';
+import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '../../lib/og';
+
+export async function getStaticPaths() {
+    const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+        (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+    );
+
+    return posts.map((post, index) => ({
+        params: { slug: post.id },
+        props: {
+            post,
+            newerPost: index > 0 ? posts[index - 1] : null,
+            olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+        },
+    }));
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content } = await render(post);
+
+const formattedDate = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+}).format(post.data.pubDate);
+
+const postUrl = new URL(`/blog/${post.id}`, SITE.url).toString();
+const postOgImage = new URL(`/og/blog/${post.id}.png`, SITE.url).toString();
+const postDescription = getPostExcerpt(post.body, post.data.description);
+const standardDocumentUri = post.data.standardRkey
+    ? `at://${SITE.atproto.did}/site.standard.document/${post.data.standardRkey}`
+    : undefined;
+---
+
+<BaseLayout
+    title={post.data.title}
+    description={postDescription}
+    canonical={postUrl}
+    mood={post.data.mood}
+    showProgress={true}
+    ogType="article"
+    ogImage={postOgImage}
+    ogImageAlt={post.data.title}
+    ogImageWidth={OG_IMAGE_WIDTH}
+    ogImageHeight={OG_IMAGE_HEIGHT}
+    publishedTime={post.data.pubDate.toISOString()}
+    standardDocumentUri={standardDocumentUri}
+>
+    <article class="shell--narrow article">
+        <div class="article-reading" data-reading-target>
+            <header class="article-header">
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <a href="/blog" class="back-link">
+                        <span aria-hidden="true">←</span> <span class="vt-inline" style="view-transition-name: vt-blog">Blog</span>
+                    </a>
+                </nav>
+
+                <h1 class="article-title">
+                    <span class="vt-inline" style={`view-transition-name: post-title-${post.id}; view-transition-class: post-title`}>{post.data.title}</span>
+                </h1>
+
+                <div class="article-meta">
+                    <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+                    {
+                        post.data.tags.length > 0 && (
+                            <>
+                                <span aria-hidden="true">·</span>
+                                <div class="article-tags">
+                                    {post.data.tags.map((tag) => (
+                                        <a href={`/blog#${encodeURIComponent(tag.toLowerCase().replace(/[^a-z0-9_-]/g, '-'))}`} class="pill">
+                                            #{tag}
+                                        </a>
+                                    ))}
+                                </div>
+                            </>
+                        )
+                    }
+                </div>
+            </header>
+
+            <div class="prose">
+                <Content />
+            </div>
+        </div>
+
+        {post.data.bskyPost && <BlueskyComments bskyPost={post.data.bskyPost} />}
+
+        {(newerPost || olderPost) && (
+            <footer class="article-footer">
+                <nav class="post-pager" aria-label="Adjacent posts">
+                    {newerPost && (
+                        <a href={`/blog/${newerPost.id}`} class="pager-link">
+                            <span class="pager-dir">← Newer</span>
+                            <span class="pager-title vt-inline" data-vt-post-slug={newerPost.id}>{newerPost.data.title}</span>
+                        </a>
+                    )}
+                    {olderPost && (
+                        <a href={`/blog/${olderPost.id}`} class="pager-link pager-link--older">
+                            <span class="pager-dir">Older →</span>
+                            <span class="pager-title vt-inline" data-vt-post-slug={olderPost.id}>{olderPost.data.title}</span>
+                        </a>
+                    )}
+                </nav>
+            </footer>
+        )}
+    </article>
+</BaseLayout>
+
+<style>
+    .article {
+        display: grid;
+        gap: 2.25rem;
+    }
+
+    .article-reading {
+        display: grid;
+        gap: 2.25rem;
+        min-width: 0;
+    }
+
+    .article-header {
+        display: grid;
+        gap: 0.9rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .back-link {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        justify-self: start;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+
+    .article-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(1.65rem, 3.8vw, 2.25rem);
+        font-weight: 680;
+        line-height: 1.18;
+        letter-spacing: -0.03em;
+    }
+
+    .article-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.84rem;
+        color: var(--text-muted);
+    }
+
+    .article-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+
+    .article-footer {
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .post-pager {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 1rem 1.75rem;
+    }
+
+    .pager-link {
+        display: grid;
+        gap: 0.25rem;
+        min-width: 0;
+        padding-block: 0.25rem;
+        text-decoration: none;
+        color: inherit;
+
+        &:hover .pager-title,
+        &:focus-visible .pager-title {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+    }
+
+    .pager-link--older {
+        margin-inline-start: auto;
+        text-align: end;
+
+        .pager-title {
+            justify-self: end;
+        }
+    }
+
+    .pager-dir {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .pager-title {
+        font-family: var(--font-heading);
+        font-size: 0.94rem;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    @media (width < 560px) {
+        .pager-link {
+            padding-block: 0.4rem;
+
+            &:hover .pager-dir,
+            &:focus-visible .pager-dir {
+                color: var(--accent);
+            }
+        }
+
+        .pager-dir {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .pager-title {
+            display: none;
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .article-header {
+            border-bottom-color: var(--border-strong);
+        }
+
+        .article-footer {
+            border-top-color: var(--border-strong);
+        }
+    }
+</style>
