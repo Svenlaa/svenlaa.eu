@@ -10,11 +10,7 @@ export interface BuildInfo {
 }
 
 function resolveCommitSha(): string | null {
-    const envSha =
-        process.env.SOURCE_COMMIT ||
-        process.env.GITHUB_SHA ||
-        process.env.COMMIT_SHA ||
-        process.env.CF_PAGES_COMMIT_SHA;
+    const envSha = process.env.SOURCE_COMMIT || process.env.GITHUB_SHA || process.env.COMMIT_SHA;
     if (envSha && /^[0-9a-f]{7,40}$/i.test(envSha.trim())) {
         return envSha.trim();
     }
