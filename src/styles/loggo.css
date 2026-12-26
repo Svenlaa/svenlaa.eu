@@ -567,6 +567,13 @@
         }
     }
 
+    @media (prefers-reduced-transparency: reduce) {
+        .loggo-gif-dialog::backdrop {
+            background: color-mix(in oklch, var(--surface-crust) 88%, #0b0b12);
+            backdrop-filter: none;
+        }
+    }
+
     @media (prefers-contrast: more) {
         .loggo-input {
             border-width: 1.5px;

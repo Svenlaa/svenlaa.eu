@@ -800,6 +800,13 @@ const screenshots = [
         }
     }
 
+    @media (prefers-reduced-transparency: reduce) {
+        .shelf-nav {
+            background: var(--surface-paper);
+            backdrop-filter: none;
+        }
+    }
+
     @media (prefers-contrast: more) {
         .shelf-nav {
             background: var(--surface-paper);

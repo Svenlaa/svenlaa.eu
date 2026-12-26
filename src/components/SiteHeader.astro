@@ -192,6 +192,13 @@ function isActive(href: string): boolean {
         z-index: 1;
     }
 
+    @media (prefers-reduced-transparency: reduce) {
+        .site-header {
+            background: var(--surface-base);
+            backdrop-filter: none;
+        }
+    }
+
     @media (prefers-contrast: more) {
         .site-header {
             background: var(--surface-base);

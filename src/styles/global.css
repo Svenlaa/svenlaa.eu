@@ -257,6 +257,11 @@
         --scrollbar-track: transparent;
         scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 
+        /* Solidify translucent tokens under Reduced Transparency */
+        @media (prefers-reduced-transparency: reduce) {
+            --border-subtle: var(--surface-0);
+        }
+
         /* High-contrast palette (WCAG AA+ across all text, accents, moods & UI boundaries) */
         @media (prefers-contrast: more) {
             --surface-base: #f8f9fc;
@@ -338,6 +343,10 @@
             --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
             --scrollbar-thumb: var(--text-primary);
             --scrollbar-track: var(--surface-mantle);
+        }
+
+        @media (prefers-reduced-transparency: reduce) {
+            --accent-soft: color-mix(in oklch, var(--accent) 14%, var(--surface-base));
         }
     }
 }
@@ -908,6 +917,18 @@
 
         dialog[open]:where(:not([data-closing]))::backdrop {
             background-color: color-mix(in oklab, #0b0b14 68%, transparent);
+        }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+        dialog::backdrop {
+            backdrop-filter: none;
+            transition-property: background-color, display, overlay;
+        }
+
+        dialog[open]:where(:not([data-closing]))::backdrop {
+            background-color: color-mix(in oklch, var(--surface-crust) 88%, #0b0b14);
+            backdrop-filter: none;
         }
     }
 

@@ -796,6 +796,12 @@ const parsed = parseBskyPostRef(bskyPost);
         }
     }
 
+    @media (prefers-reduced-transparency: reduce) {
+        .bsky-empty-card {
+            background: var(--surface-paper);
+        }
+    }
+
     @media (prefers-contrast: more) {
         .bsky-comments {
             border-top-color: var(--border-strong);
