@@ -73,19 +73,31 @@
         }
 
         let timer: number | undefined;
-        const start = () => {
-            render();
-            if (timer === undefined) timer = window.setInterval(render, 1000);
-        };
         const stop = () => {
             if (timer !== undefined) {
-                window.clearInterval(timer);
+                window.clearTimeout(timer);
                 timer = undefined;
             }
+        };
+        const scheduleNext = () => {
+            stop();
+            const delay = 60_000 - (Date.now() % 60_000) + 50;
+            timer = window.setTimeout(() => {
+                render();
+                scheduleNext();
+            }, delay);
+        };
+        const start = () => {
+            render();
+            if (!document.hidden) scheduleNext();
         };
 
         start();
         wakeInput?.addEventListener('input', render);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stop();
+            else start();
+        });
         window.addEventListener('pagehide', stop);
         window.addEventListener('pageshow', start);
     }

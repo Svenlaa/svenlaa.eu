@@ -154,20 +154,30 @@ const feedUrl = `${SITE.url}/feed.xml`;
     }
 
     let clockTimer: number | undefined;
-    const startClock = () => {
-        updateFooterClock();
-        if (clockTimer === undefined) {
-            clockTimer = window.setInterval(updateFooterClock, 15000);
-        }
-    };
     const stopClock = () => {
         if (clockTimer !== undefined) {
-            window.clearInterval(clockTimer);
+            window.clearTimeout(clockTimer);
             clockTimer = undefined;
         }
     };
+    const scheduleNextClockTick = () => {
+        stopClock();
+        const delay = 60_000 - (Date.now() % 60_000) + 50;
+        clockTimer = window.setTimeout(() => {
+            updateFooterClock();
+            scheduleNextClockTick();
+        }, delay);
+    };
+    const startClock = () => {
+        updateFooterClock();
+        if (!document.hidden) scheduleNextClockTick();
+    };
 
     startClock();
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopClock();
+        else startClock();
+    });
     window.addEventListener('pagehide', stopClock);
     window.addEventListener('pageshow', startClock);
 
