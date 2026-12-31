@@ -8,6 +8,6 @@ Quite a few Bloggo posts have been about products. Specific products sold by hug
 
 Products are easy to write about. A lot of the story is written for you. That story is called an *advertisement*. I block as much of those as I can. I don't want the Bloggo to be full of them.
 
-That doesn't mean there will be no more products on here. But the products can't be the focus. A Bloggo post shouldn't be an advert. It should be personal to me. [Water Bottle](/blog/water-bottle/) is good.
+That doesn't mean there will be no more products on here. But the products can't be the focus. A Bloggo post shouldn't be an advert. It should be personal to me. [Water Bottle](/blog/water-bottle) is good.
 
 I think consumerism is bad. It's a distraction from life. It's often used to ignore life. I want to be around people, build connections and enjoy the little things. Those are worth sharing.
