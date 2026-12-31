@@ -2,7 +2,15 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const blog = defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
+    loader: glob({
+        pattern: '**/*.{md,mdx}',
+        base: './src/content/blog',
+        generateId: ({ entry }) =>
+            entry
+                .replace(/^.*\//, '')
+                .replace(/^\d{4}-\d{2}-\d{2}-/, '')
+                .replace(/\.(md|mdx)$/, ''),
+    }),
     schema: z.object({
         title: z.string(),
         description: z.string().optional(),
