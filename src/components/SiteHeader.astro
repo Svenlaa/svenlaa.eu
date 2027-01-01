@@ -46,6 +46,25 @@ function isActive(href: string): boolean {
     </div>
 </header>
 
+<script is:inline>
+    (() => {
+        const host = window.location.hostname.replace(/\.+$/, '').toLowerCase();
+        const dotIndex = host.lastIndexOf('.');
+        if (dotIndex === -1) return;
+
+        const tld = host.slice(dotIndex + 1);
+        if (!/^(?:[a-z]{2,}|xn--[a-z0-9-]+)$/.test(tld)) return;
+
+        const formatted = `.${tld}`;
+        const brand = document.querySelector('.site-header .brand');
+        const tldEl = brand?.querySelector('.brand-tld');
+        if (tldEl && tldEl.textContent !== formatted) {
+            tldEl.textContent = formatted;
+            brand?.setAttribute('aria-label', `svenlaa${formatted} · Home`);
+        }
+    })();
+</script>
+
 <style>
     .site-header {
         position: sticky;
